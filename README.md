@@ -2,6 +2,18 @@
 
 A Magic: The Gathering Commander life counter for 1–6 players. It's a static web app with no build step and no server.
 
+## Features
+- 1–6 players, panels turned to face each seat, 40 life by default
+- Commander search from Scryfall that fills in color identity, planeswalker loyalty and art. Partner commanders get split art.
+- Commander damage from the attacker's side (Attack button), poison, tax, energy, experience, rad and speed
+- Quick effects: each opponent loses X, drain, gain X, everyone loses X
+- Monarch and initiative you can drag between players; day and night
+- Wheel, touch chooser and dice to pick who goes first
+- Turn timer warning, time used by each player, undo, history and a life chart
+- End-of-game summary you can share as an image, plus stats by player and by commander
+- Your playgroup and each player's saved decks
+- Night, Day, Phyrexian and Gilded themes, and an "All facing me" mode with bigger buttons
+
 ## Put it online (free)
 
 **GitHub Pages**

@@ -18,7 +18,10 @@
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Barlow+Semi+Condensed:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 /* Night-table look: deep violet-black ground, gold accent, each player tinted by mana colors */
-:root{color-scheme:dark;--bg:#0d0b12;--panel:#17141f;--line:#2b2637;--ink:#f4efe5;--mute:#aaa2b8;--gold:#e8b84a;--red:#ff6a5c;--disp:'Cinzel',Georgia,serif;--ui:'Barlow Semi Condensed','Arial Narrow',system-ui,sans-serif}
+:root{color-scheme:dark;--bg:#0d0b12;--panel:#17141f;--line:#2b2637;--ink:#f4efe5;--mute:#aaa2b8;--gold:#e8b84a;--gold2:#ffd77e;--soft:rgba(255,255,255,.05);--soft2:rgba(255,255,255,.09);--ovbg:rgba(6,5,9,.78);--board:#050407;--red:#ff6a5c;--disp:'Cinzel',Georgia,serif;--ui:'Barlow Semi Condensed','Arial Narrow',system-ui,sans-serif}
+:root[data-skin=day]{color-scheme:light;--bg:#efe8dc;--panel:#fffaf0;--line:#d9cfbf;--ink:#211b26;--mute:#6b6274;--gold:#c08a24;--gold2:#8a5a0c;--soft:rgba(40,25,10,.05);--soft2:rgba(40,25,10,.09);--ovbg:rgba(244,238,228,.93);--board:#cfc5b6}
+:root[data-skin=oil]{--bg:#0a0f0e;--panel:#111a18;--line:#22332f;--gold:#6fd3bd;--gold2:#a6f2df;--board:#030606}
+:root[data-skin=gilded]{--bg:#130d05;--panel:#1e160a;--line:#3d2d12;--gold:#f2c14e;--gold2:#ffe29a;--board:#080502}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 var(--ui);overflow-x:clip;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
@@ -39,20 +42,26 @@ svg.i{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 .hero h1{font:900 clamp(32px,8vw,50px)/1.05 var(--disp);margin:0;letter-spacing:.01em}
 .hero p{margin:6px 0 0;color:var(--mute)}
 .manarow{display:flex;gap:6px;margin-bottom:10px}
-.ib{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font-size:22px;background:rgba(255,255,255,.07);border:1px solid var(--line);flex:none}
-.resume{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;margin-top:18px;padding:14px 16px;border-radius:16px;background:linear-gradient(135deg,#3a2b10,#20180c);border:1px solid #6b5220;font-weight:700;font-size:18px;text-align:left}
+.ib{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font-size:22px;background:var(--soft2);border:1px solid var(--line);flex:none}
+.resume{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;margin-top:18px;padding:14px 16px;border-radius:16px;background:linear-gradient(135deg,#3a2b10,#20180c);border:1px solid #6b5220;font-weight:700;font-size:18px;text-align:left;color:#f4efe5}
 .lbl{display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:600;color:var(--mute);font-size:15px;margin:20px 0 8px}
 .seg{display:flex;flex-wrap:wrap;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:4px;gap:4px;width:fit-content;max-width:100%}
 .seg button{min-width:46px;height:44px;border-radius:10px;font-weight:700;font-size:19px;padding:0 12px}
 .seg button[aria-pressed=true]{background:var(--gold);color:#1a1405}
-.seg input{width:84px;height:44px;border-radius:10px;border:1px solid var(--line);background:#0f0d15;color:var(--ink);font:700 18px var(--ui);text-align:center}
+.seg input{width:84px;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:700 18px var(--ui);text-align:center}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:6px 14px;border-radius:99px;background:var(--panel);border:1px solid var(--line);font-weight:600}
-.chip[aria-pressed=true]{border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold);color:#ffe2a0}
+.chip[aria-pressed=true]{border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold);color:var(--gold2)}
 .chip svg{font-size:18px}
-.link{color:#ffd77e;font-weight:600;min-height:44px;padding:0 2px}
+.link{color:var(--gold2);font-weight:600;min-height:44px;padding:0 2px}
 .plist{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,380px),1fr))}
-.pcard{position:relative;border-radius:20px;padding:12px 14px 10px;background:var(--panel);border:1px solid rgba(255,255,255,.1)}
+.pcard .link{color:#ffd77e}
+.decks{display:flex;gap:6px;overflow-x:auto;margin-top:8px;scrollbar-width:none}
+.decks:empty{display:none}
+.dk{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:4px 12px;border-radius:99px;background:rgba(0,0,0,.42);border:1px solid rgba(255,255,255,.22);font-weight:600;font-size:15px;color:#f4efe5}
+.dk[aria-pressed=true]{border-color:#ffd77e;color:#ffd77e}
+.hero .tools{display:flex;gap:8px}
+.pcard{color:#f4efe5;position:relative;border-radius:20px;padding:12px 14px 10px;background:var(--panel);border:1px solid rgba(255,255,255,.1)}
 .pcard:focus-within{z-index:5}
 .pcard .bg{position:absolute;inset:0;border-radius:inherit;z-index:0}
 .pcard .bg::after{content:'';position:absolute;inset:0;border-radius:inherit;background:linear-gradient(180deg,rgba(8,6,12,.15),rgba(8,6,12,.55))}
@@ -62,12 +71,12 @@ svg.i{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 .seat em{font:600 13px var(--ui);font-style:normal;color:#1a1405;background:var(--gold);border-radius:99px;padding:2px 8px;margin-left:6px;text-shadow:none}
 .mv{display:flex;gap:4px}
 .mv button{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:rgba(0,0,0,.35);font-size:18px}
-.fld{width:100%;height:50px;border-radius:14px;border:1px solid rgba(255,255,255,.2);background:rgba(10,8,14,.62);color:var(--ink);font:600 18px var(--ui);padding:0 14px}
+.fld{width:100%;height:50px;border-radius:14px;border:1px solid rgba(255,255,255,.2);background:rgba(10,8,14,.62);color:#f4efe5;font:600 18px var(--ui);padding:0 14px}
 .fld::placeholder{color:#8f879e}
 .cf{position:relative;margin-top:8px}
 .pcard .cf:focus-within{z-index:4}
 .tag{display:inline-block;margin-top:6px;font-size:14px;font-weight:600;background:rgba(0,0,0,.45);border-radius:99px;padding:2px 10px}
-.sug{position:absolute;left:0;right:0;top:54px;background:#1c1825;border:1px solid #3a3347;border-radius:14px;max-height:340px;overflow:auto;box-shadow:0 18px 44px rgba(0,0,0,.6);z-index:20}
+.sug{color:#f4efe5;position:absolute;left:0;right:0;top:54px;background:#1c1825;border:1px solid #3a3347;border-radius:14px;max-height:340px;overflow:auto;box-shadow:0 18px 44px rgba(0,0,0,.6);z-index:20}
 .si{display:flex;align-items:center;gap:10px;width:100%;padding:8px 10px;text-align:left;border-bottom:1px solid #2a2434}
 .si:last-child{border-bottom:0}
 .si img,.si .noart{width:54px;height:40px;object-fit:cover;border-radius:8px;flex:none;background:#2a2434}
@@ -81,7 +90,7 @@ svg.i{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 .pips.tog{gap:6px}
 .pips.tog .pip{width:38px;height:38px;font-size:16px}
 .pips.tog .pip[aria-pressed=false]{opacity:.28;filter:grayscale(.6)}
-.bar{position:fixed;left:0;right:0;bottom:0;z-index:10;display:flex;gap:10px;padding:14px max(16px,env(safe-area-inset-right)) calc(14px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));background:linear-gradient(rgba(13,11,18,0),rgba(13,11,18,.96) 40%)}
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:10;display:flex;gap:10px;padding:14px max(16px,env(safe-area-inset-right)) calc(14px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));background:linear-gradient(transparent,var(--bg) 40%)}
 .bar button{flex:1;max-width:440px;height:58px;border-radius:18px;font:700 19px var(--ui);background:var(--panel);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;gap:8px}
 .bar{justify-content:center}
 .go{background:linear-gradient(135deg,#f6cf66,#c48a25)!important;color:#1d1404!important;border:0!important}
@@ -89,8 +98,8 @@ svg.i{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 <main id="setup" class="setup" hidden></main>
 
 <style>
-.board{position:fixed;inset:0;display:grid;gap:5px;background:#050407;touch-action:none;padding:calc(env(safe-area-inset-top) + 5px) calc(env(safe-area-inset-right) + 5px) calc(env(safe-area-inset-bottom) + 5px) calc(env(safe-area-inset-left) + 5px)}
-.cell{position:relative;container-type:size;overflow:hidden;border-radius:18px;background:#15121b}
+.board{position:fixed;inset:0;display:grid;gap:5px;background:var(--board);touch-action:none;padding:calc(env(safe-area-inset-top) + 5px) calc(env(safe-area-inset-right) + 5px) calc(env(safe-area-inset-bottom) + 5px) calc(env(safe-area-inset-left) + 5px)}
+.cell{color:#f4efe5;position:relative;container-type:size;overflow:hidden;border-radius:18px;background:#15121b}
 .rot{position:absolute;left:50%;top:50%;width:100cqw;height:100cqh;transform:translate(-50%,-50%) rotate(var(--r,0deg));container-type:size;overflow:hidden}
 .rot.side{width:100cqh;height:100cqw}
 .bgx{position:absolute;inset:0;transition:filter .4s}
@@ -126,9 +135,25 @@ svg.i{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 .ko b{font:900 clamp(18px,9cqmin,40px)/1 var(--disp)}
 .ko span{color:#d7cfe2;font-size:clamp(13px,5cqmin,18px)}
 .kb{min-height:44px;padding:0 16px;border-radius:12px;background:rgba(255,255,255,.12);font-weight:700;margin:4px}
-.orb{position:fixed;left:50%;top:50%;z-index:20;width:66px;height:66px;border-radius:50%;border:4px solid transparent;transform:translate(-50%,-50%) rotate(var(--r,0deg));display:grid;place-content:center;justify-items:center;line-height:1.05;box-shadow:0 8px 26px rgba(0,0,0,.7);transition:transform .5s cubic-bezier(.3,1.4,.5,1)}
+.orb{color:#f4efe5;position:fixed;left:50%;top:50%;z-index:20;width:66px;height:66px;border-radius:50%;border:4px solid transparent;transform:translate(-50%,-50%) rotate(var(--r,0deg));display:grid;place-content:center;justify-items:center;line-height:1.05;box-shadow:0 8px 26px rgba(0,0,0,.7);transition:transform .5s cubic-bezier(.3,1.4,.5,1)}
 .orb b{font:700 20px var(--disp)}
 .orb small{font:600 13px var(--ui);color:#cfc6dc;font-variant-numeric:tabular-nums}
+.arts{position:absolute;inset:0;display:flex}
+.arts i{flex:1;background:center 22%/cover no-repeat}
+.arts i+i{box-shadow:-3px 0 0 rgba(0,0,0,.55)}
+.tint{position:absolute;inset:0}
+.cell.alarm::before{content:'';position:absolute;inset:0;z-index:7;pointer-events:none;border-radius:inherit;box-shadow:inset 0 0 0 4px #ff5a4e,inset 0 0 60px rgba(255,60,40,.65);animation:alarm .4s ease-in-out 4 alternate}
+@keyframes alarm{from{opacity:.15}}
+.cell.drop::before{content:'';position:absolute;inset:0;z-index:7;border-radius:inherit;box-shadow:inset 0 0 0 4px var(--gold2),inset 0 0 40px rgba(232,184,74,.5);pointer-events:none}
+.orb.late{animation:late .9s ease-in-out infinite alternate}
+@keyframes late{to{box-shadow:0 0 0 7px rgba(255,90,78,.55),0 8px 26px rgba(0,0,0,.7)}}
+.orb.late small{color:#ff8a7e}
+.tok{touch-action:none;cursor:grab}
+.ghost{position:fixed;z-index:90;width:60px;height:60px;margin:-30px 0 0 -30px;border-radius:50%;display:grid;place-items:center;font-size:30px;background:#2a2234;border:3px solid var(--gold);color:#ffd77e;pointer-events:none;box-shadow:0 10px 30px rgba(0,0,0,.6)}
+.board.same .zone span{font-size:17cqmin;opacity:.5}
+.board.same .b1{min-height:max(42px,11cqmin);font-size:clamp(15px,5.6cqmin,22px);padding:0 .8em}
+.board.same .hd{min-height:52px}
+.board.same .nm{font-size:clamp(17px,9cqmin,36px)}
 .orb .dn{position:absolute;right:-8px;top:-8px;width:26px;height:26px;border-radius:50%;background:#0d0b12;border:2px solid var(--gold);display:grid;place-items:center;font-size:15px;color:#ffd77e}
 </style>
 <div id="game" hidden>
@@ -137,7 +162,7 @@ svg.i{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 </div>
 
 <style>
-.ov{position:fixed;inset:0;z-index:40;background:rgba(6,5,9,.78);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);container-type:size}
+.ov{position:fixed;inset:0;z-index:40;background:var(--ovbg);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);container-type:size}
 .ov>.rot{overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 .sheet{max-width:640px;min-height:100%;margin:0 auto;padding:calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset-bottom) + 28px)}
 .sh{display:flex;align-items:center;gap:8px;margin-bottom:12px}
@@ -145,16 +170,16 @@ svg.i{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 .sh h2 small{font:600 16px var(--ui);color:var(--mute);margin-left:6px}
 .sh .fld{flex:1;font:700 22px var(--disp)}
 .meta{margin:-4px 0 14px;color:var(--mute)}
-.sec{background:rgba(255,255,255,.045);border:1px solid var(--line);border-radius:18px;padding:12px 14px;margin-top:12px}
+.sec{background:var(--soft);border:1px solid var(--line);border-radius:18px;padding:12px 14px;margin-top:12px}
 .sec h3{margin:0 0 6px;font:700 16px var(--ui);color:var(--mute)}
 .lifebox{display:flex;align-items:center;justify-content:center;gap:8px;padding:8px 0}
 .bigl{min-width:2.6ch;text-align:center;font:700 64px/1 var(--disp);font-variant-numeric:tabular-nums}
-.sb{width:48px;height:48px;border-radius:14px;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.1);font:700 22px/1 var(--ui);flex:none}
+.sb{width:48px;height:48px;border-radius:14px;background:var(--soft2);border:1px solid var(--line);font:700 22px/1 var(--ui);flex:none}
 .sb:active{background:rgba(232,184,74,.35)}
 .st{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;align-items:center;gap:8px;padding:8px 0;border-top:1px solid rgba(255,255,255,.06)}
 .st:first-of-type{border-top:0}
 .sl{display:flex;align-items:center;gap:10px}
-.sl>svg{font-size:22px;color:#ffd77e}
+.sl>svg{font-size:22px;color:var(--gold2)}
 .sl span{display:grid;line-height:1.15}
 .sl small{color:var(--mute);font-size:14px}
 .sv{min-width:2.8em;text-align:center;font:700 26px/1 var(--disp);font-variant-numeric:tabular-nums}
@@ -173,29 +198,29 @@ svg.i{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 .cast{display:flex;align-items:center;gap:10px}
 .castb{flex:1;min-height:52px;border-radius:14px;font-weight:700;font-size:17px;background:linear-gradient(135deg,#f6cf66,#c48a25);color:#1d1404;padding:0 10px}
 .taxv{display:grid;justify-items:center;line-height:1.05;min-width:4em}
-.taxv b{font:700 26px var(--disp);color:#ffd77e}
+.taxv b{font:700 26px var(--disp);color:var(--gold2)}
 .taxv small{font-size:13px;color:var(--mute)}
 .note,.mute{color:var(--mute);font-size:15px;margin:8px 0 0}
 .acts{display:grid;gap:10px;margin-top:16px}
-.wide{display:flex;align-items:center;justify-content:center;gap:8px;min-height:54px;border-radius:16px;background:rgba(255,255,255,.08);border:1px solid var(--line);font-weight:700;font-size:18px;padding:0 14px}
+.wide{display:flex;align-items:center;justify-content:center;gap:8px;min-height:54px;border-radius:16px;background:var(--soft2);border:1px solid var(--line);font-weight:700;font-size:18px;padding:0 14px}
 .wide.danger{color:#ffb4aa;border-color:#5a2a2a}
 .mg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.mb{display:grid;place-items:center;align-content:center;gap:6px;min-height:92px;padding:12px 6px;border-radius:18px;background:rgba(255,255,255,.06);border:1px solid var(--line);font-weight:600;font-size:16px;line-height:1.15;text-align:center}
-.mb svg{font-size:28px;color:#ffd77e}
+.mb{display:grid;place-items:center;align-content:center;gap:6px;min-height:92px;padding:12px 6px;border-radius:18px;background:var(--soft);border:1px solid var(--line);font-weight:600;font-size:16px;line-height:1.15;text-align:center}
+.mb svg{font-size:28px;color:var(--gold2)}
 .mb.hot{border-color:#b8902f;background:rgba(232,184,74,.14)}
 .wheel{display:grid;place-items:center;margin:4px auto 0;width:min(100%,440px)}
 .wheel svg{width:100%;height:auto;overflow:visible}
 .wres{text-align:center;font-size:20px;min-height:1.5em;margin:10px 0 0}
-.wres b{font:700 26px var(--disp);color:#ffd77e}
+.wres b{font:700 26px var(--disp);color:var(--gold2)}
 .dg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .dres{margin:16px 0 4px;text-align:center;font:900 clamp(56px,18cqmin,120px)/1 var(--disp);min-height:1.1em}
 .dres.pop{animation:pop .4s cubic-bezier(.3,1.6,.5,1)}
 @keyframes pop{from{transform:scale(.6)}}
 .dlab{text-align:center;color:var(--mute);min-height:1.4em}
 .dh{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;justify-content:center}
-.dh span{background:rgba(255,255,255,.06);border-radius:99px;padding:3px 10px;font-size:15px;color:#d8d0e4}
+.dh span{background:var(--soft);border-radius:99px;padding:3px 10px;font-size:15px;color:var(--ink)}
 .rlist{display:grid;gap:6px}
-.rl{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.05)}
+.rl{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;background:var(--soft)}
 .rl b{flex:1}
 .rl .sv{font-size:24px}
 .rl.top{background:rgba(232,184,74,.18);box-shadow:inset 0 0 0 1px #b8902f}
@@ -219,8 +244,41 @@ svg.i{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 @keyframes throb{to{transform:scale(1.18)}}
 .fg.win{transform:scale(1.9);animation:none}
 .fg.out{opacity:0;transform:scale(.3)}
+.secs{display:grid;gap:12px;margin-top:12px}
+.secs .sec{margin-top:0}
+.qa{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}
+.qa .wide{min-height:56px;font-size:16px;line-height:1.15;text-align:center}
+.tgt{display:flex;align-items:center;gap:10px;width:100%;min-height:58px;padding:8px 12px;border-radius:14px;background:var(--soft);border:1px solid var(--line);text-align:left;margin-top:8px}
+.tgt[aria-pressed=true]{border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold);background:rgba(232,184,74,.16)}
+.tgt b{flex:1}
+.tgt small{color:var(--mute);font-size:15px;font-variant-numeric:tabular-nums}
+.wide:disabled{opacity:.45}
+.winner{border-radius:20px;padding:18px;color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.6);display:grid;gap:2px}
+.winner small{font:600 16px var(--ui);opacity:.9}
+.winner b{font:900 clamp(30px,8vw,46px)/1.05 var(--disp)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:12px}
+.tile{background:var(--soft);border:1px solid var(--line);border-radius:16px;padding:10px 12px}
+.tile small{color:var(--mute);display:block;font-size:14px}
+.tile b{font:700 22px/1.2 var(--disp)}
+.srow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.srow:first-of-type{border-top:0}
+.srow small{color:var(--mute)}
+.srow .pct{font:700 22px var(--disp);font-variant-numeric:tabular-nums}
+.sbar{grid-column:2/-1;height:6px;border-radius:9px;background:var(--soft2);overflow:hidden}
+.sbar i{display:block;height:100%;background:var(--gold)}
+@container (max-height:560px) and (min-width:560px){
+ .sheet{max-width:none;padding:10px 16px 20px}
+ .sh{margin-bottom:6px}
+ .sh h2{font-size:22px}
+ .lifebox{padding:0}
+ .bigl{font-size:46px}
+ .secs{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:10px;margin-top:8px}
+ .mg{grid-template-columns:repeat(5,minmax(0,1fr))}
+ .mb{min-height:76px;font-size:15px}
+ .wheel{width:min(100%,300px)}
+}
 #fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:70}
-.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 90px);transform:translateX(-50%);z-index:80;background:#2a2335;border:1px solid #4a4058;border-radius:14px;padding:10px 16px;font-weight:600;box-shadow:0 12px 30px rgba(0,0,0,.5);max-width:90vw;text-align:center}
+.toast{color:#f4efe5;position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 90px);transform:translateX(-50%);z-index:80;background:#2a2335;border:1px solid #4a4058;border-radius:14px;padding:10px 16px;font-weight:600;box-shadow:0 12px 30px rgba(0,0,0,.5);max-width:90vw;text-align:center}
 </style>
 <div id="ov" class="ov" hidden><div class="rot" id="ovr"><div id="ovc"></div></div></div>
 <div id="fingers" class="fingers" hidden></div>
@@ -236,8 +294,9 @@ const KEY = 'mtg-commander-life-v1';
 const WUBRG = ['W','U','B','R','G'];
 const MANA = {W:'#d8c38d',U:'#1d64b3',B:'#3e3044',R:'#c5322c',G:'#1f7d48',C:'#8a8e99'};
 const LINE = {W:'#f2e0a6',U:'#5aaaf4',B:'#b897d6',R:'#ff6b5d',G:'#52d286',C:'#c3c7d0'};
+const lineC = c => S.settings.theme === 'day' ? (c === 'W' ? '#a8862a' : c === 'B' ? '#5b3f66' : MANA[c]) : LINE[c];
 const PIP  = {W:'#f8f3d8',U:'#a9cbea',B:'#c4b7af',R:'#ec9e7e',G:'#a1c99c',C:'#d5cdca'};
-const DEF = {startLife:40,link:true,autoKO:true,art:true,haptics:true,sound:true,wake:true,layout:'table'};
+const DEF = {startLife:40,link:true,autoKO:true,art:true,haptics:true,sound:true,wake:true,layout:'table',theme:'night',turnLimit:0};
 const COUNTERS = [['poison','drop','Poison',10,true],['energy','bolt','Energy'],['exp','star','Experience'],['rad','rad','Rad'],['speed','gauge','Speed',4]];
 
 const P = {
@@ -271,7 +330,11 @@ const P = {
   rad:'<circle cx="12" cy="12" r="1.6"/><path d="M10.6 10.2L7 4.2A9 9 0 0 0 3 12h7M14 12h7a9 9 0 0 0-4-7.8l-3.6 6M12.9 13.6l3.6 6.1a9 9 0 0 1-9 0l3.6-6.1"/>',
   gauge:'<path d="M4 18a9 9 0 1 1 16 0"/><path d="M12 14l4-5"/>',
   city:'<path d="M3 21h18M5 21V10l4-3v14M9 21V4l6 3v14M15 21v-9l4 2v7"/>',
-  back:'<path d="M15 18l-6-6 6-6"/>'
+  back:'<path d="M15 18l-6-6 6-6"/>',
+  trophy:'<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/>',
+  bars:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+  share:'<path d="M12 3v13M7 8l5-5 5 5"/><path d="M5 14v6h14v-6"/>',
+  heart:'<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>'
 };
 const ic = n => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${P[n]||''}</svg>`;
 
@@ -380,8 +443,8 @@ Dihada, Binder of Wills|WBR|5`.split('\n').map(l => {
 
 /* ---------- state ---------- */
 const blankSeat = () => ({name:'', cmdrs:[null,null], partner:false, colors:[], manual:false});
-const fresh = () => ({v:1, screen:'setup', count:4, settings:{...DEF}, seats:Array.from({length:6}, blankSeat), first:null, game:null, pod:[], recent:[]});
-const fix = j => { j.settings = {...DEF, ...j.settings}; j.seats = j.seats || []; while (j.seats.length < 6) j.seats.push(blankSeat()); j.pod = j.pod || []; j.recent = j.recent || []; return j; };
+const fresh = () => ({v:1, screen:'setup', count:4, settings:{...DEF}, seats:Array.from({length:6}, blankSeat), first:null, game:null, pod:[], recent:[], stats:[]});
+const fix = j => { j.settings = {...DEF, ...j.settings}; j.seats = j.seats || []; while (j.seats.length < 6) j.seats.push(blankSeat()); j.pod = j.pod || []; j.pod.forEach(p => { if (!p.decks) p.decks = [{cmdrs:p.cmdrs, partner:p.partner, colors:p.colors, manual:p.manual}]; }); j.stats = j.stats || []; j.recent = j.recent || []; return j; };
 function load(){ try { const j = JSON.parse(localStorage.getItem(KEY)); if (j && j.v === 1) return fix(j); } catch (e) {} return fresh(); }
 let S = load();
 let saveT;
@@ -475,7 +538,7 @@ function renderSetup(){
     <div class="manarow">${pips(WUBRG)}</div>
     <h1>Commander life</h1>
     <p>Up to six players. Tap a panel for one life, hold it for ten.</p>
-  </div><button class="ib" data-a="go" data-v="settings" aria-label="Settings">${ic('gear')}</button></header>
+  </div><div class="tools"><button class="ib" data-a="go" data-v="stats" aria-label="Stats">${ic('bars')}</button><button class="ib" data-a="go" data-v="settings" aria-label="Settings">${ic('gear')}</button></div></header>
   ${S.game ? `<button class="resume" data-a="resume"><span>Resume game · Turn ${S.game.turn}<br><small style="font-weight:500;color:#d8c9a8">${S.game.players.map(p => esc(p.name)).join(', ')}</small></span>${ic('next')}</button>` : ''}
   <div class="lbl">Players</div>
   <div class="seg">${[1,2,3,4,5,6].map(k => `<button data-a="cnt" data-v="${k}" aria-pressed="${k === n}">${k}</button>`).join('')}</div>
@@ -493,10 +556,19 @@ function seatHTML(s, i){
     <div class="ptop"><span class="seat">Seat ${i + 1}${S.first === i ? '<em>Goes first</em>' : ''}</span>
       <span class="mv"><button data-a="mv" data-p="${i}" data-v="-1" aria-label="Move up">${ic('up')}</button><button data-a="mv" data-p="${i}" data-v="1" aria-label="Move down">${ic('down')}</button></span></div>
     <input class="fld nmi" id="pn${i}" data-s="${i}" placeholder="Player ${i + 1}" value="${esc(s.name)}" autocomplete="off" enterkeyhint="next" aria-label="Player ${i + 1} name">
+    <div class="decks" id="dk${i}">${deckChips(s, i)}</div>
     ${cmdField(s, i, 0)}${s.partner ? cmdField(s, i, 1) : ''}
     <div class="prow"><button class="link" data-a="partner" data-p="${i}">${s.partner ? 'Remove partner' : '+ Partner or background'}</button>
       <span class="pips tog">${[...WUBRG, 'C'].map(c => `<button class="pip" data-a="pip" data-p="${i}" data-v="${c}" aria-pressed="${cols.includes(c)}" aria-label="${c}" style="--pc:${PIP[c]}">${c}</button>`).join('')}</span></div>
   </div>`;
+}
+const clone = o => JSON.parse(JSON.stringify(o));
+function podOf(name){ const n = (name || '').trim().toLowerCase(); return n ? S.pod.find(p => p.name.toLowerCase() === n) : null; }
+const deckName = d => d.cmdrs.filter((c, k) => c && c.name && (k === 0 || d.partner)).map(c => c.name.split(',')[0]).join(' + ') || 'No commander';
+function deckChips(s, i){
+  const p = podOf(s.name); if (!p || !p.decks || !p.decks.length) return '';
+  const cur = deckName(s);
+  return p.decks.map((d, k) => `<button class="dk" data-a="deck" data-p="${i}" data-v="${k}" aria-pressed="${deckName(d) === cur}"><span class="pips">${pips(seatColors(d).length ? seatColors(d) : null)}</span>${esc(deckName(d))}</button>`).join('');
 }
 function cmdField(s, i, k){
   const c = s.cmdrs[k];
@@ -541,7 +613,7 @@ async function resolveTyped(i, k){
 }
 setupEl.addEventListener('input', e => {
   const t = e.target;
-  if (t.classList.contains('nmi')) { S.seats[+t.dataset.s].name = t.value; save(); }
+  if (t.classList.contains('nmi')) { const i = +t.dataset.s; S.seats[i].name = t.value; save(); const dk = $('#dk' + i); if (dk) dk.innerHTML = deckChips(S.seats[i], i); }
   else if (t.classList.contains('cmd')) {
     const s = S.seats[+t.dataset.s], k = +t.dataset.k, v = t.value.trim();
     s.cmdrs[k] = v ? {name:v, ci:null, type:'', pw:false, loyalty:null, art:''} : null;
@@ -566,13 +638,20 @@ function newPlayer(s, i){
   const L = S.settings.startLife;
   const cmdrs = s.cmdrs.filter((c, k) => c && c.name && (k === 0 || s.partner)).map(c => ({name:c.name, type:c.type || '', pw:!!c.pw, base:c.loyalty ?? null, loy:c.loyalty ?? 0, art:c.art || '', casts:0}));
   if (!cmdrs.length) cmdrs.push({name:'Commander', type:'', pw:false, base:null, loy:0, art:'', casts:0, generic:true});
-  return {name:s.name.trim() || `Player ${i + 1}`, colors:seatColors(s), cmdrs, life:L, poison:0, energy:0, exp:0, rad:0, speed:0, blessing:false, cmd:{}, rot:0, dead:false, why:'', spare:''};
+  return {name:s.name.trim() || `Player ${i + 1}`, colors:seatColors(s), cmdrs, life:L, poison:0, energy:0, exp:0, rad:0, speed:0, blessing:false, cmd:{}, rot:0, dead:false, why:'', spare:'', time:0};
 }
 function startGame(){
   const players = S.seats.slice(0, S.count).map(newPlayer);
   const now = Date.now(), chosen = S.first != null;
-  S.game = {players, active: S.first ?? 0, first: S.first ?? 0, turn:1, round:1, started:now, turnAt:now, monarch:null, initiative:null, day:null, log:[], series:[{t:now, l:players.map(p => p.life)}]};
-  S.seats.slice(0, S.count).forEach(s => { if (!s.name.trim()) return; const key = s.name.trim().toLowerCase(); S.pod = [{name:s.name.trim(), cmdrs:JSON.parse(JSON.stringify(s.cmdrs)), partner:s.partner, colors:seatColors(s), manual:s.manual}, ...S.pod.filter(p => p.name.toLowerCase() !== key)].slice(0, 16); });
+  S.game = {id:now, players, active: S.first ?? 0, first: S.first ?? 0, turn:1, round:1, started:now, turnAt:now, monarch:null, initiative:null, day:null, log:[], series:[{t:now, l:players.map(p => p.life)}]};
+  S.seats.slice(0, S.count).forEach(s => {
+    const nm = s.name.trim(); if (!nm) return;
+    const old = podOf(nm), deck = {cmdrs:clone(s.cmdrs), partner:s.partner, colors:seatColors(s), manual:s.manual};
+    const has = deckName(deck) !== 'No commander';
+    const decks = has ? [deck, ...((old && old.decks) || []).filter(d => deckName(d) !== deckName(deck))].slice(0, 10) : ((old && old.decks) || [deck]);
+    const top = decks[0];
+    S.pod = [{name:nm, cmdrs:top.cmdrs, partner:top.partner, colors:top.colors, manual:top.manual, decks}, ...S.pod.filter(p => p.name.toLowerCase() !== nm.toLowerCase())].slice(0, 16);
+  });
   S.first = null; undo = [];
   show('game');
   if (!chosen && players.length > 1) openOv('wheel', {src:'game', auto:true});
@@ -580,8 +659,8 @@ function startGame(){
 function resetGame(){
   const g = G(); pushUndo();
   const L = S.settings.startLife, now = Date.now();
-  g.players.forEach(p => { Object.assign(p, {life:L, poison:0, energy:0, exp:0, rad:0, speed:0, blessing:false, cmd:{}, dead:false, why:'', spare:''}); p.cmdrs.forEach(c => { c.casts = 0; c.loy = c.base ?? 0; }); });
-  Object.assign(g, {turn:1, round:1, started:now, turnAt:now, monarch:null, initiative:null, day:null, log:[], series:[{t:now, l:g.players.map(p => p.life)}]});
+  g.players.forEach(p => { Object.assign(p, {life:L, poison:0, energy:0, exp:0, rad:0, speed:0, blessing:false, cmd:{}, dead:false, why:'', spare:'', time:0}); p.cmdrs.forEach(c => { c.casts = 0; c.loy = c.base ?? 0; }); });
+  Object.assign(g, {id:now, winner:null, recW:undefined, lateWarned:false, turn:1, round:1, started:now, turnAt:now, monarch:null, initiative:null, day:null, log:[], series:[{t:now, l:g.players.map(p => p.life)}]});
   renderBoard(); save();
   if (g.players.length > 1) openOv('wheel', {src:'game', auto:true}); else closeOv();
 }
@@ -605,9 +684,13 @@ function checkKO(i){
   const w = koWhy(p);
   if (!w) p.spare = '';
   if (!S.settings.autoKO || p.dead || !w || w === p.spare) return;
-  p.dead = true; p.why = w; logIt(i, `Eliminated: ${w}`); buzz([40, 60, 40]);
+  p.dead = true; p.why = w; logIt(i, `Eliminated: ${w}`);
   if (g.active === i) advance(false);
-  paintAll();
+  paintAll(); maybeOver();
+}
+function maybeOver(){
+  const g = G();
+  if (g.players.length > 1 && g.players.filter(p => !p.dead).length === 1) setTimeout(() => { if (G() === g && (!OV || OV.k === 'player')) openOv('summary', {fresh:true}); }, 1300);
 }
 function life(i, d){
   const p = G().players[i];
@@ -646,7 +729,8 @@ function advance(log = true){
   let j = g.active;
   for (let k = 0; k < n; k++) { j = (j + 1) % n; if (!g.players[j].dead) break; }
   if (dist(j) <= dist(g.active)) g.round++;
-  g.active = j; g.turn++; g.turnAt = Date.now();
+  const ap = g.players[g.active]; ap.time = (ap.time || 0) + (Date.now() - g.turnAt);
+  g.active = j; g.turn++; g.turnAt = Date.now(); g.lateWarned = false;
   if (log) logIt(j, `Turn ${g.turn} begins`);
 }
 function nextTurn(){ flushAll(); pushUndo(); advance(); paintAll(); save(); buzz(15); }
@@ -680,7 +764,7 @@ const cellOf = i => boardEl.querySelector(`.cell[data-i="${i}"]`);
 let layoutKey = '';
 function renderBoard(){
   const g = G(), L = layout();
-  layoutKey = isLand() + ':' + g.players.length;
+  layoutKey = isLand() + ':' + g.players.length; lastLv = {};
   boardEl.style.gridTemplateColumns = L.c; boardEl.style.gridTemplateRows = L.r;
   boardEl.style.gridTemplateAreas = L.a.map(x => `"${x}"`).join(' ');
   const orb = $('#orb'); orb.style.left = `clamp(44px, ${L.b[0]}%, calc(100% - 44px))`; orb.style.top = `clamp(44px, ${L.b[1]}%, calc(100% - 44px))`;
@@ -698,24 +782,36 @@ function artReady(url){
   if (!artTry.has(url)) { artTry.add(url); const im = new Image(); im.onload = () => { artOK.add(url); if (G() && !$('#game').hidden) paintAll(); }; im.src = url; }
   return false;
 }
-function panelBg(p){
-  const art = S.settings.art && p.cmdrs.map(c => c.art).find(u => u && artReady(u));
-  return art ? `${grad(p.colors, .66)}, url("${art.replace(/["\\]/g, '')}") center 25% / cover no-repeat, #15121b` : grad(p.colors);
+function paintBg(el, p){
+  const arts = S.settings.art ? p.cmdrs.map(c => c.art).filter(u => u && artReady(u)) : [];
+  const key = p.colors.join('') + '|' + arts.join('|');
+  if (el.dataset.k === key) return;
+  el.dataset.k = key;
+  el.style.background = grad(p.colors);
+  el.innerHTML = arts.length ? `<div class="arts">${arts.map(u => `<i style="background-image:url('${u.replace(/['"\\()\s]/g, '')}')"></i>`).join('')}</div><div class="tint" style="background:linear-gradient(rgba(8,6,12,.3),rgba(8,6,12,.58)),${grad(p.colors, .42)}"></div>` : '';
 }
-function paintAll(){ G().players.forEach((p, i) => paint(i)); paintOrb(); }
+let lastLv = {};
+const danger = p => p.dead ? 2 : (p.poison >= 7 || Math.max(0, ...Object.values(p.cmd)) >= 15 || p.life <= 5) ? 1 : 0;
+function alarm(i, lv){
+  const cell = cellOf(i); if (cell) { cell.classList.remove('alarm'); void cell.offsetWidth; cell.classList.add('alarm'); setTimeout(() => cell.classList.remove('alarm'), 1700); }
+  if (lv === 2) { [392, 311, 233].forEach((f, k) => beep(f, .35, .09, 'sawtooth', k * .18)); buzz([90, 60, 90, 60, 200]); }
+  else { beep(880, .12, .07, 'square'); beep(880, .12, .07, 'square', .18); buzz([50, 40, 50]); }
+}
+function paintAll(){ boardEl.classList.toggle('same', S.settings.layout === 'same'); G().players.forEach((p, i) => paint(i)); paintOrb(); }
 function paint(i){
   const g = G(), p = g.players[i], cell = cellOf(i); if (!cell) return;
   const r = rotOf(i), rot = cell.firstElementChild;
   rot.style.setProperty('--r', r + 'deg'); rot.classList.toggle('side', r % 180 !== 0);
   cell.classList.toggle('active', g.active === i && !p.dead && g.players.length > 1);
   cell.classList.toggle('dead', p.dead);
-  rot.querySelector('.bgx').style.background = panelBg(p);
+  paintBg(rot.querySelector('.bgx'), p);
   rot.querySelector('.nm span').textContent = p.name;
   rot.querySelector('.cm').textContent = p.cmdrs.filter(c => !c.generic).map(c => c.name).join(' + ');
   rot.querySelector('.bd').innerHTML = badges(p, i);
   const ko = rot.querySelector('.ko'); ko.hidden = !p.dead;
   if (p.dead) ko.innerHTML = `${ic('skull')}<b>Eliminated</b><span>${esc(p.why)}</span><div><button class="kb" data-a="revive" data-p="${i}">Revive</button><button class="kb" data-a="undo">Undo</button></div>`;
   paintLife(i);
+  const lv = danger(p); if (lv > (lastLv[i] ?? lv)) alarm(i, lv); lastLv[i] = lv;
 }
 function paintLife(i){
   const p = G().players[i], cell = cellOf(i); if (!cell) return;
@@ -727,9 +823,9 @@ function paintLife(i){
 function badges(p, i){
   const g = G(), o = [];
   const B = (icn, val, cls, lab) => `<button class="b1 ${cls}" data-a="sheet" data-p="${i}" aria-label="${lab}">${ic(icn)}${val !== '' ? `<span>${val}</span>` : ''}</button>`;
-  if (g.active === i && !p.dead && g.players.length > 1) o.push(`<button class="b1 go" data-a="end">End turn ${ic('next')}</button>`);
-  if (g.monarch === i) o.push(B('crown', '', 'gold', 'Monarch'));
-  if (g.initiative === i) o.push(B('door', '', 'gold', 'Initiative'));
+  if (g.active === i && !p.dead && g.players.length > 1) o.push(`<button class="b1 go" data-a="end">End turn ${ic('next')}</button>`, `<button class="b1" data-a="attack" data-p="${i}">${ic('sword')} Attack</button>`);
+  if (g.monarch === i) o.push(`<button class="b1 gold tok" data-tok="monarch" data-p="${i}" aria-label="Monarch. Drag to give it to another player">${ic('crown')}</button>`);
+  if (g.initiative === i) o.push(`<button class="b1 gold tok" data-tok="initiative" data-p="${i}" aria-label="Initiative. Drag to give it to another player">${ic('door')}</button>`);
   if (p.poison) o.push(B('drop', p.poison, p.poison >= 7 ? 'warn' : '', 'Poison'));
   const mx = Math.max(0, ...Object.values(p.cmd)); if (mx) o.push(B('sword', mx, mx >= 15 ? 'warn' : '', 'Most commander damage from one commander'));
   p.cmdrs.forEach(c => { if (c.pw) o.push(B('shield', c.loy, '', 'Loyalty of ' + esc(c.name))); });
@@ -746,13 +842,36 @@ function paintOrb(){
   const o = $('#orb'), p = g.players[g.active];
   o.style.background = `radial-gradient(circle at 35% 30%,#2e2739,#0d0b12) padding-box, ${grad(p.colors)} border-box`;
   o.style.setProperty('--r', (g.players.length > 1 ? rotOf(g.active) : 0) + 'deg');
-  o.innerHTML = `<b>${g.turn}</b><small>${mmss(Date.now() - g.turnAt)}</small>${g.day ? `<span class="dn">${ic(g.day === 'day' ? 'sun' : 'moon')}</span>` : ''}`;
+  const el = Date.now() - g.turnAt, lim = (S.settings.turnLimit || 0) * 1000, late = !!lim && el > lim && g.players.length > 1;
+  o.classList.toggle('late', late);
+  if (late && !g.lateWarned) { g.lateWarned = true; beep(660, .18, .08, 'sine'); beep(523, .28, .08, 'sine', .22); buzz([80, 60, 80]); }
+  o.innerHTML = `<b>${g.turn}</b><small>${mmss(el)}</small>${g.day ? `<span class="dn">${ic(g.day === 'day' ? 'sun' : 'moon')}</span>` : ''}`;
 }
 
 /* tap and hold on life zones */
 const holds = new Map();
 function hit(z){ z.classList.add('hit'); setTimeout(() => z.classList.remove('hit'), 110); }
+let TK = null;
+const cellAt = (x, y) => { const el = document.elementFromPoint(x, y); return el && el.closest('.cell'); };
+boardEl.addEventListener('pointermove', e => {
+  if (!TK || e.pointerId !== TK.id) return;
+  if (!TK.ghost && Math.hypot(e.clientX - TK.x, e.clientY - TK.y) > 10) { TK.ghost = document.createElement('div'); TK.ghost.className = 'ghost'; TK.ghost.innerHTML = ic(TK.w === 'monarch' ? 'crown' : 'door'); document.body.append(TK.ghost); }
+  if (TK.ghost) { TK.ghost.style.left = e.clientX + 'px'; TK.ghost.style.top = e.clientY + 'px'; const c = cellAt(e.clientX, e.clientY); if (c !== TK.over) { if (TK.over) TK.over.classList.remove('drop'); TK.over = c; if (c) c.classList.add('drop'); } }
+});
+function endTok(e){
+  if (!TK || e.pointerId !== TK.id) return;
+  const t = TK; TK = null;
+  if (t.over) t.over.classList.remove('drop');
+  if (t.ghost) {
+    t.ghost.remove();
+    const c = e.type === 'pointerup' && cellAt(e.clientX, e.clientY);
+    if (c && +c.dataset.i !== t.from) { const g = G(), j = +c.dataset.i; pushUndo(); g[t.w] = j; logIt(j, t.w === 'monarch' ? 'Became the monarch' : 'Took the initiative'); paintAll(); save(); buzz(20); toast(`${g.players[j].name} ${t.w === 'monarch' ? 'is the monarch' : 'has the initiative'}`); }
+  } else if (e.type === 'pointerup') openOv('player', {fresh:true, p:t.from, r:rotOf(t.from)});
+}
+['pointerup', 'pointercancel'].forEach(t => boardEl.addEventListener(t, endTok));
 boardEl.addEventListener('pointerdown', e => {
+  const tk = e.target.closest('.tok');
+  if (tk) { e.preventDefault(); TK = {w:tk.dataset.tok, from:+tk.dataset.p, x:e.clientX, y:e.clientY, id:e.pointerId, ghost:null, over:null}; try { tk.setPointerCapture(e.pointerId); } catch (er) {} return; }
   if (e.target.closest('[data-a]')) return;
   const z = e.target.closest('.zone'); if (!z) return;
   const i = +z.dataset.p, d = +z.dataset.z;
@@ -787,6 +906,7 @@ function renderOv(){
   ovr.style.setProperty('--r', OV.r + 'deg'); ovr.classList.toggle('side', OV.r % 180 !== 0);
   const top = ovr.scrollTop;
   ovc.innerHTML = VIEWS[OV.k]();
+  if (OV.k === 'summary' && !OV.imgP) OV.imgP = makeImg().then(b => (OV && (OV.blob = b), b)).catch(() => null);
   ovr.scrollTop = top;
 }
 const head = (title, back) => `<div class="sh">${back ? `<button class="ib" data-a="go" data-v="${back}" aria-label="Back">${ic('back')}</button>` : ''}<h2>${title}</h2><button class="ib" data-a="ovrot" aria-label="Turn this panel">${ic('rot')}</button><button class="ib" data-a="close" aria-label="Close">${ic('close')}</button></div>`;
@@ -816,6 +936,8 @@ const VIEWS = {
         ${mb('gear', 'Settings', 'go', 'settings')}
         ${document.fullscreenEnabled || document.webkitFullscreenEnabled ? mb('fs', 'Full screen', 'fs') : ''}
         ${mb('reset', OV.cf === 'reset' ? 'Tap again to reset' : 'Restart game', 'reset', '', OV.cf === 'reset')}
+        ${mb('trophy', 'End game', 'go', 'summary')}
+        ${mb('bars', 'Stats', 'go', 'stats')}
         ${mb('plus', 'New game', 'newgame')}
       </div></div>`;
   },
@@ -824,18 +946,62 @@ const VIEWS = {
     const opp = g.players.map((q, j) => ({q, j})).filter(x => x.j !== i);
     const cmdBlock = (c, k) => `<div class="cb"><div class="cbh">${c.art && S.settings.art ? `<img src="${esc(c.art)}" alt="">` : ''}<div><b>${esc(c.name)}</b><small>${esc(shortType(c.type)) || 'Commander'}</small></div></div>
       <div class="cast"><button class="castb" data-a="cast" data-v="${k}">Cast from command zone</button><div class="taxv"><small>Tax</small><b>+${c.casts * 2}</b><small>${c.casts}× cast</small></div><button class="sb" data-a="uncast" data-v="${k}" aria-label="Remove a cast">−</button></div>
-      ${c.pw ? stepRow(`${ic('shield')}<span><b>Loyalty</b><small>${c.base != null ? 'Starts at ' + c.base : 'Planeswalker'}</small></span>`, c.loy, 0, `data-a="loy" data-v="${k}"`) + `<button class="link" data-a="loyreset" data-v="${k}">Reset loyalty${c.base != null ? ' to ' + c.base : ''}</button> · ` : ''}<button class="link" data-a="mkpw" data-v="${k}">${c.pw ? 'Not a planeswalker' : 'Track as a planeswalker'}</button></div>`;
+      ${c.pw ? stepRow(`${ic('shield')}<span><b>Loyalty</b><small>${c.base != null ? 'Starts at ' + c.base : 'Planeswalker'}</small></span>`, c.loy, 0, `data-a="loy" data-v="${k}"`) + `<button class="link" data-a="loyreset" data-v="${k}">Reset loyalty${c.base != null ? ' to ' + c.base : ''}</button> · ` : ''}<button class="link" data-a="mkpw" data-v="${k}">${c.pw ? 'Not a planeswalker' : 'Track as a planeswalker'}</button>${g.players.length > 1 ? ` · <button class="link" data-a="attack" data-p="${i}" data-c="${k}">Deal commander damage</button>` : ''}</div>`;
+    const q = OV.q ?? 1, nopp = g.players.filter((x, j) => j !== i && !x.dead).length;
     const cd = opp.map(({q, j}) => q.cmdrs.map((c, k) => { const key = j + ':' + k; return stepRow(`<i class="dot" style="background:${grad(q.colors)}"></i><span><b>${esc(q.name)}</b><small>${esc(c.name)}</small></span>`, p.cmd[key] || 0, 21, `data-a="cd" data-v="${key}"`, true); }).join('')).join('');
     const chip = (a, on, icn, label) => `<button class="chip" data-a="${a}" aria-pressed="${on}">${ic(icn)} ${label}</button>`;
     return `<div class="sheet" style="background:${grad(p.colors, .22, 180)}">
       <div class="sh"><input class="fld" id="pname" value="${esc(p.name)}" aria-label="Player name" autocomplete="off"><button class="ib" data-a="ovrot" aria-label="Turn this panel">${ic('rot')}</button><button class="ib" data-a="close" aria-label="Close">${ic('close')}</button></div>
       <div class="lifebox"><button class="sb" data-a="life" data-v="-5">−5</button><button class="sb" data-a="life" data-v="-1">−</button><div class="bigl" id="slife">${p.life}</div><button class="sb" data-a="life" data-v="1">+</button><button class="sb" data-a="life" data-v="5">+5</button></div>
+      <div class="secs">
       <section class="sec"><h3>${p.cmdrs.length > 1 ? 'Commanders' : 'Commander'}</h3>${p.cmdrs.map(cmdBlock).join('')}</section>
       <section class="sec"><h3>Commander damage taken</h3>${cd || '<p class="mute">No opponents in this game.</p>'}<p class="note">${S.settings.link ? 'Commander damage also comes off life.' : 'Commander damage is tracked separately from life.'} Hold a button to count fast.</p></section>
       <section class="sec"><h3>Counters</h3>${COUNTERS.map(([k, icn, l, m, leth]) => stepRow(`${ic(icn)}<span><b>${l}</b>${k === 'speed' ? '<small>Max 4</small>' : ''}</span>`, p[k], m || 0, `data-a="ctr" data-v="${k}"`, leth)).join('')}</section>
       <section class="sec"><h3>Status</h3><div class="chips">${chip('mon', g.monarch === i, 'crown', 'Monarch')}${chip('ini', g.initiative === i, 'door', 'Initiative')}${chip('bless', p.blessing, 'city', "City's blessing")}</div></section>
+      ${nopp ? `<section class="sec"><h3>Quick effects</h3>${stepRow(`${ic('heart')}<span><b>Amount</b></span>`, q, 0, 'data-a="qn"')}
+        <div class="qa"><button class="wide" data-a="qe" data-v="opp">Each opponent loses ${q}</button><button class="wide" data-a="qe" data-v="drain">Drain ${q}: you gain ${q * nopp}</button><button class="wide" data-a="qe" data-v="gain">You gain ${q}</button><button class="wide" data-a="qe" data-v="all">Everyone loses ${q}</button></div></section>` : ''}
+      </div>
       <div class="acts"><button class="wide" data-a="prot">${ic('rot')} Turn this player's panel</button>${p.dead ? `<button class="wide" data-a="revive" data-p="${i}">Revive</button>` : `<button class="wide danger" data-a="concede">${OV.cf === 'concede' ? 'Tap again to concede' : 'Concede'}</button>`}</div>
     </div>`;
+  },
+  attack(){
+    const g = G(), i = OV.p, p = g.players[i], c = p.cmdrs[OV.c];
+    if (OV.n == null) OV.n = c.hit || 5;
+    const key = i + ':' + OV.c, opp = g.players.map((q, j) => ({q, j})).filter(x => x.j !== i && !x.q.dead);
+    const who = OV.t.length === 1 ? esc(g.players[OV.t[0]].name) : OV.t.length + ' players';
+    return `<div class="sheet" style="background:${grad(p.colors, .22, 180)}">${head('Commander damage')}
+      ${p.cmdrs.length > 1 ? `<div class="chips">${p.cmdrs.map((x, k) => `<button class="chip" data-a="atkc" data-v="${k}" aria-pressed="${k === OV.c}">${esc(x.name)}</button>`).join('')}</div>` : `<p class="meta">${esc(p.name)} attacks with <b>${esc(c.name)}</b></p>`}
+      <section class="sec">${stepRow(`${ic('sword')}<span><b>Damage</b><small>Combat damage dealt by ${esc(c.name.split(',')[0])}</small></span>`, OV.n, 0, 'data-a="atkn"')}</section>
+      <section class="sec"><h3>Who got hit?</h3>${opp.map(({q, j}) => { const cur = q.cmd[key] || 0, on = OV.t.includes(j); return `<button class="tgt" data-a="atkt" data-v="${j}" aria-pressed="${on}"><i class="dot" style="background:${grad(q.colors)}"></i><b>${esc(q.name)}</b><small>${cur}/21${on ? ` → ${cur + OV.n}` : ''}</small></button>`; }).join('') || '<p class="mute">No opponents left.</p>'}
+      ${opp.length > 1 ? `<p style="margin:8px 0 0"><button class="link" data-a="atkall">Select everyone</button></p>` : ''}</section>
+      <div class="acts"><button class="wide go" data-a="atkgo" ${OV.t.length && OV.n > 0 ? '' : 'disabled'}>${ic('sword')} ${OV.t.length ? `Deal ${OV.n} to ${who}` : 'Pick who got hit'}</button></div></div>`;
+  },
+  summary(){
+    const g = G(), w = winnerOf(g), now = Date.now();
+    if (w !== null && g.recW !== w) record(g, w);
+    const dealt = dealtBy(g), times = g.players.map((p, i) => (p.time || 0) + (i === g.active ? now - g.turnAt : 0));
+    const top = a => a.reduce((b, v, i) => v > a[b] ? i : b, 0), md = top(dealt), lt = top(times);
+    const wp = w !== null && w >= 0 ? g.players[w] : null;
+    const pick = w === null || OV.pickw;
+    return `<div class="sheet">${head('Game over')}
+      ${wp ? `<div class="winner" style="background:${grad(wp.colors)}"><small>Winner</small><b>${esc(wp.name)}</b><span>${esc(wp.cmdrs.filter(c => !c.generic).map(c => c.name).join(' + '))}</span></div>` : w === -1 ? `<div class="winner" style="background:${grad([])}"><small>Result</small><b>Draw</b></div>` : ''}
+      ${pick ? `<section class="sec"><h3>Who won?</h3><div class="chips">${g.players.map((p, i) => `<button class="chip" data-a="win" data-v="${i}" aria-pressed="${w === i}"><i class="dot" style="background:${grad(p.colors)};width:18px;height:18px"></i>${esc(p.name)}</button>`).join('')}<button class="chip" data-a="win" data-v="-1" aria-pressed="${w === -1}">Draw</button></div></section>` : `<p style="margin:6px 0 0"><button class="link" data-a="pickw">Change the winner</button></p>`}
+      <div class="tiles"><div class="tile"><small>Game length</small><b>${hms(now - g.started)}</b></div><div class="tile"><small>Turns</small><b>${g.turn} · ${g.round} round${g.round === 1 ? '' : 's'}</b></div>${dealt[md] ? `<div class="tile"><small>Most commander damage</small><b>${esc(g.players[md].name)}, ${dealt[md]}</b></div>` : ''}<div class="tile"><small>Longest time on turn</small><b>${esc(g.players[lt].name)}, ${hms(times[lt])}</b></div></div>
+      <div class="secs"><section class="sec"><h3>Players</h3>${g.players.map((p, i) => `<div class="srow"><i class="dot" style="background:${grad(p.colors)}"></i><span><b>${esc(p.name)}</b><br><small>${p.dead ? esc(p.why) : 'Still standing'} · ${hms(times[i])} on turn</small></span><span class="pct">${p.dead ? '–' : p.life}</span></div>`).join('')}</section>
+      <section class="sec"><h3>Life over the game</h3>${chart()}</section></div>
+      <div class="acts"><button class="wide go" data-a="shareimg">${ic('share')} Share as image</button><button class="wide" data-a="rematch">${ic('reset')} Rematch with the same decks</button><button class="wide" data-a="newgame">${ic('plus')} New game</button><button class="wide" data-a="close">Back to the board</button></div>
+      <p class="note">${w !== null ? 'Saved to stats.' : 'Pick a winner to save this game to your stats.'}</p></div>`;
+  },
+  stats(){
+    const st = S.stats;
+    if (!st.length) return `<div class="sheet">${head('Stats', backTo())}<p class="mute">Finish a game and pick a winner to start tracking stats.</p></div>`;
+    const agg = kf => { const m = new Map(); st.forEach(r => r.players.forEach(p => { const k = kf(p); if (!k) return; const e = m.get(k) || {k, g:0, w:0, colors:p.colors}; e.g++; if (p.won) e.w++; m.set(k, e); })); return [...m.values()].sort((a, b) => b.w - a.w || b.w / b.g - a.w / a.g || b.g - a.g); };
+    const rows = arr => arr.slice(0, 25).map(e => `<div class="srow"><i class="dot" style="background:${grad(e.colors)}"></i><span><b>${esc(e.k)}</b><br><small>${e.w} of ${e.g} won</small></span><span class="pct">${Math.round(e.w / e.g * 100)}%</span><div class="sbar"><i style="width:${e.w / e.g * 100}%"></i></div></div>`).join('');
+    return `<div class="sheet">${head('Stats', backTo())}
+      <div class="tiles"><div class="tile"><small>Games</small><b>${st.length}</b></div><div class="tile"><small>Average length</small><b>${hms(st.reduce((a, r) => a + r.dur, 0) / st.length)}</b></div><div class="tile"><small>Average turns</small><b>${Math.round(st.reduce((a, r) => a + r.turns, 0) / st.length)}</b></div></div>
+      <div class="secs"><section class="sec"><h3>Players</h3>${rows(agg(p => p.name))}</section><section class="sec"><h3>Commanders</h3>${rows(agg(p => p.cmdr))}</section></div>
+      <section class="sec" style="margin-top:12px"><h3>Recent games</h3><div class="log">${st.slice(0, 20).map(r => `<div class="lg" style="grid-template-columns:auto minmax(0,1fr)"><span class="t">${new Date(r.t).toLocaleDateString(undefined, {month:'short', day:'numeric'})}</span><span><b>${esc(r.winner || 'Draw')}</b>${r.winner ? ' won' : ''} · ${r.players.length} players · ${r.turns} turns · ${hms(r.dur)}</span></div>`).join('')}</div></section>
+      <div class="acts"><button class="wide danger" data-a="clearstats">${OV.cf === 'clearstats' ? 'Tap again to clear all stats' : 'Clear stats'}</button></div></div>`;
   },
   wheel(){
     const list = wheelList(), wn = OV.win != null ? list.find(e => e.i === OV.win) : null;
@@ -867,6 +1033,8 @@ const VIEWS = {
       <section class="sec"><h3>Starting life</h3><div class="seg">${[20,25,30,40].map(k => `<button data-a="sl" data-v="${k}" aria-pressed="${k === st.startLife}">${k}</button>`).join('')}<input id="slc2" type="number" inputmode="numeric" min="1" max="999" placeholder="Other" aria-label="Custom starting life" value="${[20,25,30,40].includes(st.startLife) ? '' : st.startLife}"></div><p class="note">Used for new and restarted games.</p></section>
       <section class="sec"><h3>Rules</h3>${tog('link', 'Commander damage also reduces life', 'The usual way to play')}${tog('autoKO', 'Eliminate players automatically', 'At 0 life, 10 poison or 21 commander damage')}</section>
       <section class="sec"><h3>Table</h3><div class="seg"><button data-a="lay" data-v="table" aria-pressed="${st.layout === 'table'}">Around the table</button><button data-a="lay" data-v="same" aria-pressed="${st.layout === 'same'}">All facing me</button></div><p class="note">Seats go clockwise in turn order. Turn one panel from its own menu if someone sits elsewhere.</p></section>
+      <section class="sec"><h3>Theme</h3><div class="seg">${[['night','Night'],['day','Day'],['oil','Phyrexian'],['gilded','Gilded']].map(([k, l]) => `<button data-a="skin" data-v="${k}" aria-pressed="${st.theme === k}">${l}</button>`).join('')}</div></section>
+      <section class="sec"><h3>Turn timer warning</h3><div class="seg">${[[0,'Off'],[120,'2 min'],[180,'3 min'],[300,'5 min']].map(([k, l]) => `<button data-a="tl" data-v="${k}" aria-pressed="${(st.turnLimit || 0) === k}">${l}</button>`).join('')}</div><p class="note">The center button pulses red when a turn runs long.</p></section>
       <section class="sec"><h3>Look and feel</h3>${tog('art', 'Show commander art', 'Pulled from Scryfall when online')}${tog('haptics', 'Vibrate on taps', 'Android only, iPhones ignore this')}${tog('sound', 'Sounds', 'Wheel, dice and chooser')}${tog('wake', 'Keep the screen awake')}</section>
       <p class="note">For true full screen on iPhone, open this page in Safari, tap Share, then Add to Home Screen.</p></div>`;
   },
@@ -877,6 +1045,72 @@ const VIEWS = {
       <button class="rl" data-a="pickset" data-v="-1" style="min-height:56px"><b style="text-align:left">Nobody</b></button></div></div>`;
   }
 };
+
+/* ---------- game over, stats, share image ---------- */
+function winnerOf(g){
+  if (g.winner != null) return g.winner;
+  const alive = g.players.map((p, i) => p.dead ? -9 : i).filter(i => i >= 0);
+  return g.players.length > 1 && alive.length === 1 ? alive[0] : null;
+}
+function dealtBy(g){
+  const d = g.players.map(() => 0);
+  g.players.forEach(p => Object.entries(p.cmd).forEach(([k, v]) => { const f = +k.split(':')[0]; if (d[f] != null) d[f] += v; }));
+  return d;
+}
+function record(g, w){
+  const rec = {id:g.id || g.started, t:Date.now(), dur:Date.now() - g.started, turns:g.turn, winner:w >= 0 ? g.players[w].name : null,
+    players:g.players.map((p, i) => ({name:p.name, cmdr:p.cmdrs.filter(c => !c.generic).map(c => c.name).join(' + '), colors:p.colors, won:i === w}))};
+  S.stats = [rec, ...S.stats.filter(r => r.id !== rec.id)].slice(0, 300);
+  g.recW = w; save();
+}
+function fitText(x, t, X, Y, max){ let s = String(t); while (x.measureText(s).width > max && s.length > 2) s = s.slice(0, -2) + '…'; x.fillText(s, X, Y); }
+async function makeImg(){
+  const g = G(), W = 1080, H = 1350, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  const x = cv.getContext('2d');
+  try { await Promise.all([document.fonts.load('900 96px Cinzel'), document.fonts.load('600 40px "Barlow Semi Condensed"')]); } catch (e) {}
+  const UI = '"Barlow Semi Condensed", "Arial Narrow", sans-serif';
+  x.fillStyle = '#0d0b12'; x.fillRect(0, 0, W, H);
+  const w = winnerOf(g), wp = w !== null && w >= 0 ? g.players[w] : null;
+  const cs = ((wp && wp.colors.length) ? wp.colors : ['C']).map(c => MANA[c]); if (cs.length === 1) cs.push(shade(cs[0], .5));
+  const gr = x.createLinearGradient(0, 0, W, 440); cs.forEach((c, k) => gr.addColorStop(k / (cs.length - 1), c));
+  x.fillStyle = gr; x.fillRect(0, 0, W, 440); x.fillStyle = 'rgba(0,0,0,.28)'; x.fillRect(0, 0, W, 440);
+  x.fillStyle = '#fff'; x.font = `600 40px ${UI}`; x.fillText(wp ? 'Winner' : 'Commander game', 64, 110);
+  x.font = '900 96px Cinzel, Georgia, serif'; fitText(x, wp ? wp.name : w === -1 ? 'Draw' : 'Game over', 64, 230, W - 128);
+  x.font = `600 42px ${UI}`;
+  if (wp) fitText(x, wp.cmdrs.filter(c => !c.generic).map(c => c.name).join(' + '), 64, 300, W - 128);
+  x.fillText(`${hms(Date.now() - g.started)} · ${g.turn} turns · ${new Date(g.started).toLocaleDateString()}`, 64, 385);
+  let y = 520;
+  g.players.forEach(p => {
+    x.fillStyle = LINE[p.colors[0] || 'C']; x.beginPath(); x.arc(84, y - 14, 14, 0, 7); x.fill();
+    x.fillStyle = p.dead ? '#8f879e' : '#f4efe5'; x.font = `700 44px ${UI}`; fitText(x, p.name, 120, y, 640);
+    x.textAlign = 'right'; x.font = '700 44px Cinzel, Georgia, serif'; x.fillText(p.dead ? 'Out' : String(p.life), W - 64, y); x.textAlign = 'left';
+    y += 66;
+  });
+  const ser = g.series;
+  if (ser.length > 1) {
+    const top = Math.max(y + 30, 930), bot = H - 90, cl = 64, cr = W - 64, all = ser.flatMap(s2 => s2.l);
+    const hi = Math.max(S.settings.startLife, ...all), lo = Math.min(0, ...all);
+    const X = k => cl + k / (ser.length - 1) * (cr - cl), Y = v => top + (hi - v) / ((hi - lo) || 1) * (bot - top);
+    x.strokeStyle = 'rgba(255,255,255,.14)'; x.lineWidth = 2;
+    [hi, lo].forEach(v => { x.beginPath(); x.moveTo(cl, Y(v)); x.lineTo(cr, Y(v)); x.stroke(); });
+    g.players.forEach((p, j) => { x.strokeStyle = LINE[p.colors[0] || 'C']; x.lineWidth = 6; x.lineJoin = 'round'; x.beginPath(); ser.forEach((s2, k) => { const yy = Y(s2.l[j] ?? 0); if (k) x.lineTo(X(k), yy); else x.moveTo(X(k), yy); }); x.stroke(); });
+  }
+  x.fillStyle = '#8f879e'; x.font = `500 30px ${UI}`; x.fillText('Commander life', 64, H - 34);
+  return new Promise(r => cv.toBlob(r, 'image/png'));
+}
+async function shareImage(){
+  try {
+    const blob = OV.blob || await (OV.imgP || makeImg()); if (!blob) throw new Error('no image');
+    const file = new File([blob], 'commander-game.png', {type:'image/png'});
+    if (navigator.canShare && navigator.canShare({files:[file]})) { await navigator.share({files:[file], title:'Commander game'}); return; }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'commander-game.png'; document.body.append(a); a.click(); a.remove(); toast('Image saved');
+  } catch (e) { if (e && e.name === 'AbortError') return; toast('Sharing is not available here'); }
+}
+function applySkin(){
+  document.documentElement.dataset.skin = S.settings.theme || 'night';
+  const m = document.querySelector('meta[name=theme-color]');
+  if (m) m.content = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim() || '#0d0b12';
+}
 
 /* ---------- wheel ---------- */
 function wheelList(){
@@ -1016,9 +1250,9 @@ function chart(){
   const seen = {};
   const lines = g.players.map((p, j) => {
     const c = p.colors[0] || 'C', dash = seen[c] ? (seen[c] === 1 ? '7 5' : '2 5') : ''; seen[c] = (seen[c] || 0) + 1;
-    return `<polyline points="${ser.map((s, k) => x(k).toFixed(1) + ',' + y(s.l[j] ?? 0).toFixed(1)).join(' ')}" fill="none" stroke="${LINE[c]}" stroke-width="3" stroke-linejoin="round" stroke-dasharray="${dash}" opacity="${p.dead ? .45 : 1}"/>`;
+    return `<polyline points="${ser.map((s, k) => x(k).toFixed(1) + ',' + y(s.l[j] ?? 0).toFixed(1)).join(' ')}" fill="none" stroke="${lineC(c)}" stroke-width="3" stroke-linejoin="round" stroke-dasharray="${dash}" opacity="${p.dead ? .45 : 1}"/>`;
   }).join('');
-  const labs = g.players.map((p, j) => ({j, y:y(ser[ser.length - 1].l[j] ?? 0), t:`${p.name} ${ser[ser.length - 1].l[j]}`, c:LINE[p.colors[0] || 'C']})).sort((a, b) => a.y - b.y);
+  const labs = g.players.map((p, j) => ({j, y:y(ser[ser.length - 1].l[j] ?? 0), t:`${p.name} ${ser[ser.length - 1].l[j]}`, c:lineC(p.colors[0] || 'C')})).sort((a, b) => a.y - b.y);
   for (let k = 1; k < labs.length; k++) if (labs[k].y - labs[k - 1].y < 16) labs[k].y = labs[k - 1].y + 16;
   const grid = [hi, Math.round((hi + lo) / 2), lo].map(v => `<line x1="0" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="currentColor" stroke-opacity=".12"/><text x="-6" y="${y(v)}" text-anchor="end" dominant-baseline="middle" fill="currentColor" fill-opacity=".55" style="font:600 12px var(--ui)">${v}</text>`).join('');
   return `<svg class="chart" viewBox="-32 0 ${W + 160} ${Math.max(H, labs.length ? labs[labs.length - 1].y + 12 : H)}" role="img" aria-label="Life totals over the game">${grid}${lines}${labs.map(l => `<text x="${W + 8}" y="${l.y}" dominant-baseline="middle" fill="${l.c}" style="font:700 14px var(--ui)">${esc(l.t.length > 18 ? l.t.slice(0, 17) + '…' : l.t)}</text>`).join('')}</svg>`;
@@ -1026,6 +1260,38 @@ function chart(){
 
 /* ---------- actions ---------- */
 const ACT = {
+  attack(b){ const i = +b.dataset.p; openOv('attack', {fresh:true, p:i, c:+(b.dataset.c || 0), n:null, t:[], r:rotOf(i)}); },
+  atkc(b){ OV.c = +b.dataset.v; OV.n = null; renderOv(); },
+  atkn(b){ OV.n = Math.max(0, OV.n + +b.dataset.d); renderOv(); },
+  atkt(b){ const j = +b.dataset.v; OV.t = OV.t.includes(j) ? OV.t.filter(x => x !== j) : [...OV.t, j]; renderOv(); },
+  atkall(){ const g = G(); OV.t = g.players.map((q, j) => j).filter(j => j !== OV.p && !g.players[j].dead); renderOv(); },
+  atkgo(){
+    const g = G(), i = OV.p, c = g.players[i].cmdrs[OV.c], key = i + ':' + OV.c, n = OV.n, t = OV.t.slice();
+    if (!t.length || !n) return;
+    flushAll(); pushUndo(); c.hit = n;
+    t.forEach(j => { const q = g.players[j]; q.cmd[key] = (q.cmd[key] || 0) + n; if (S.settings.link) q.life -= n; logIt(j, `Took ${n} commander damage from ${c.name} (${q.cmd[key]}/21)`); });
+    point(); closeOv(); t.forEach(j => checkKO(j)); paintAll(); save(); buzz(20);
+    toast(`${c.name.split(',')[0]} dealt ${n} to ${t.length === 1 ? g.players[t[0]].name : t.length + ' players'}`);
+  },
+  qn(b){ OV.q = Math.max(1, (OV.q ?? 1) + +b.dataset.d); renderOv(); },
+  qe(b){
+    const g = G(), i = OV.p, q = OV.q ?? 1, v = b.dataset.v, opp = g.players.map((x, j) => j).filter(j => j !== i && !g.players[j].dead);
+    flushAll(); pushUndo();
+    if (v !== 'gain') opp.forEach(j => g.players[j].life -= q);
+    if (v === 'all') g.players[i].life -= q;
+    if (v === 'gain') g.players[i].life += q;
+    if (v === 'drain') g.players[i].life += q * opp.length;
+    logIt(i, {opp:`Each opponent lost ${q}`, drain:`Drained ${q} from each opponent and gained ${q * opp.length}`, gain:`Gained ${q}`, all:`Everyone lost ${q}`}[v]);
+    point(); [...opp, i].forEach(j => checkKO(j)); paintAll(); renderOv(); save(); buzz(15);
+  },
+  win(b){ G().winner = +b.dataset.v; OV.pickw = false; OV.blob = null; OV.imgP = null; renderOv(); save(); },
+  pickw(){ OV.pickw = true; renderOv(); },
+  shareimg(){ shareImage(); },
+  rematch(){ resetGame(); },
+  clearstats(){ if (OV.cf !== 'clearstats') { OV.cf = 'clearstats'; renderOv(); return; } S.stats = []; save(); renderOv(); toast('Stats cleared'); },
+  skin(b){ S.settings.theme = b.dataset.v; applySkin(); save(); renderOv(); },
+  tl(b){ S.settings.turnLimit = +b.dataset.v; save(); renderOv(); },
+  deck(b){ const i = +b.dataset.p, s = S.seats[i], p = podOf(s.name), d = p && p.decks[+b.dataset.v]; if (!d) return; Object.assign(s, {cmdrs:clone(d.cmdrs), partner:d.partner, colors:d.colors.slice(), manual:d.manual}); save(); rerenderSeat(i); },
   menu(){ flushAll(); const r = G().players.length > 1 ? rotOf(G().active) : 0; openOv('menu', {fresh:true, r:r === 180 ? 180 : 0}); },
   sheet(b){ const i = +b.dataset.p; openOv('player', {fresh:true, p:i, r:rotOf(i)}); },
   close(){ closeOv(); },
@@ -1057,7 +1323,7 @@ const ACT = {
   ini(){ const g = G(); pushUndo(); g.initiative = g.initiative === OV.p ? null : OV.p; if (g.initiative != null) logIt(OV.p, 'Took the initiative'); paintAll(); renderOv(); save(); },
   bless(){ const p = G().players[OV.p]; pushUndo(); p.blessing = !p.blessing; if (p.blessing) logIt(OV.p, "Got the city's blessing"); paint(OV.p); renderOv(); save(); },
   prot(){ const i = OV.p, p = G().players[i]; p.rot = (p.rot + 90) % 360; paint(i); paintOrb(); OV.r = rotOf(i); renderOv(); save(); },
-  concede(){ if (OV.cf !== 'concede') { OV.cf = 'concede'; renderOv(); return; } const g = G(), i = OV.p, p = g.players[i]; pushUndo(); p.dead = true; p.why = 'Conceded'; logIt(i, 'Conceded'); if (g.active === i) advance(false); paintAll(); save(); closeOv(); },
+  concede(){ if (OV.cf !== 'concede') { OV.cf = 'concede'; renderOv(); return; } const g = G(), i = OV.p, p = g.players[i]; pushUndo(); p.dead = true; p.why = 'Conceded'; logIt(i, 'Conceded'); if (g.active === i) advance(false); paintAll(); save(); closeOv(); maybeOver(); },
   revive(b){ const i = +b.dataset.p, p = G().players[i]; pushUndo(); p.dead = false; p.spare = koWhy(p); p.why = ''; logIt(i, 'Revived'); paint(i); paintOrb(); if (OV) renderOv(); save(); },
   set(b){ const k = b.dataset.v; S.settings[k] = !S.settings[k]; save(); renderOv(); if (k === 'wake') wake(); if (G() && !$('#game').hidden) paintAll(); },
   sl(b){ S.settings.startLife = +b.dataset.v; save(); if (OV) renderOv(); if (!$('#setup').hidden) renderSetup(); },
@@ -1069,7 +1335,7 @@ const ACT = {
   partner(b){ const s = S.seats[+b.dataset.p]; s.partner = !s.partner; if (!s.partner) s.cmdrs[1] = null; save(); rerenderSeat(+b.dataset.p); if (s.partner) { const el = $(`#pc${b.dataset.p}_1`); if (el) el.focus(); } },
   pip(b){ const s = S.seats[+b.dataset.p], v = b.dataset.v; let c = seatColors(s); if (v === 'C') c = c.includes('C') ? [] : ['C']; else { c = c.filter(x => x !== 'C'); c = c.includes(v) ? c.filter(x => x !== v) : [...c, v]; c = WUBRG.filter(x => c.includes(x)); } s.colors = c; s.manual = true; save(); rerenderSeat(+b.dataset.p); },
   pickc(b){ const items = SUG[b.dataset.p + '_' + b.dataset.v]; const c = items && items[+b.dataset.n]; if (c) pickCmd(+b.dataset.p, +b.dataset.v, c); },
-  pod(b){ const p = S.pod[+b.dataset.v]; let i = S.seats.slice(0, S.count).findIndex(s => !s.name.trim()); if (i < 0) { toast('Every seat already has a name'); return; } S.seats[i] = {name:p.name, cmdrs:JSON.parse(JSON.stringify(p.cmdrs)), partner:p.partner, colors:p.colors.slice(), manual:p.manual}; save(); renderSetup(); },
+  pod(b){ const p = S.pod[+b.dataset.v]; let i = S.seats.slice(0, S.count).findIndex(s => !s.name.trim()); if (i < 0) { toast('Every seat already has a name'); return; } const d = (p.decks && p.decks[0]) || p; S.seats[i] = {name:p.name, cmdrs:clone(d.cmdrs), partner:d.partner, colors:d.colors.slice(), manual:d.manual}; save(); renderSetup(); },
   spinsetup(){ openOv('wheel', {fresh:true, src:'setup'}); },
   start(){ startGame(); },
   resume(){ show('game'); }
@@ -1079,7 +1345,7 @@ document.addEventListener('click', e => {
   const b = e.target.closest('[data-a]'); if (!b) return;
   if (b.classList.contains('sb') && repFired) { repFired = false; return; }
   const a = b.dataset.a;
-  if (OV && a !== 'reset' && a !== 'concede' && a !== 'ovrot') OV.cf = null;
+  if (OV && !['reset', 'concede', 'clearstats', 'ovrot'].includes(a)) OV.cf = null;
   const f = ACT[a]; if (f) { ac(); f(b, e); }
 });
 ovEl.addEventListener('pointerdown', e => {
@@ -1116,7 +1382,7 @@ let rT;
 addEventListener('resize', () => { clearTimeout(rT); rT = setTimeout(() => { if (G() && !$('#game').hidden && layoutKey !== isLand() + ':' + G().players.length) { renderBoard(); if (OV && OV.k === 'player') { OV.r = rotOf(OV.p); renderOv(); } } }, 150); });
 setInterval(() => { if (G() && !$('#game').hidden) paintOrb(); const gt = $('#gtime'); if (gt && G()) gt.textContent = hms(Date.now() - G().started); }, 1000);
 
-function boot(){ show(S.screen === 'game' && S.game ? 'game' : 'setup'); }
+function boot(){ applySkin(); show(S.screen === 'game' && S.game ? 'game' : 'setup'); }
 const hot = window.claude && window.claude.hot;
 if (hot && hot.snapshot) hot.snapshot(() => S);
 if (hot && hot.ready) hot.ready(d => { if (d && d.v === 1) S = fix(d); boot(); }); else boot();
