@@ -1,5 +1,5 @@
 // Offline support: the app works with no signal once it has loaded once.
-const V = 'commander-life-v3';
+const V = 'commander-life-v4';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png', './qrcode.js'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(V).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
@@ -17,7 +17,7 @@ self.addEventListener('fetch', e => {
     return;
   }
   // Commander art and fonts: cache first, refresh in the background
-  if (u.hostname === 'cards.scryfall.io' || u.hostname === 'fonts.googleapis.com' || u.hostname === 'fonts.gstatic.com') {
+  if (u.hostname === 'cards.scryfall.io' || u.hostname === 'fonts.googleapis.com' || u.hostname === 'fonts.gstatic.com' || (u.hostname === 'api.scryfall.com' && u.pathname === '/cards/named')) {
     e.respondWith(caches.open('commander-art').then(async c => {
       const hit = await c.match(e.request);
       const net = fetch(e.request).then(r => { c.put(e.request, r.clone()); return r; }).catch(() => hit);
