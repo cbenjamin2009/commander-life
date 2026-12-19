@@ -13,6 +13,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-192.png">
+<script src="qrcode.js" defer></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Barlow+Semi+Condensed:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -277,6 +278,24 @@ svg.i{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2;stroke-l
  .mb{min-height:76px;font-size:15px}
  .wheel{width:min(100%,300px)}
 }
+.dmap{display:grid;gap:8px;margin-top:12px}
+.drow{display:flex;gap:8px;justify-content:center}
+.room{flex:1;max-width:230px;min-height:66px;padding:8px 10px;border-radius:14px;background:var(--soft);border:1px solid var(--line);text-align:left;display:grid;align-content:start;gap:2px;opacity:.5}
+.room b{font:700 16px/1.15 var(--disp)}
+.room small{font-size:13px;color:var(--mute);line-height:1.25}
+.room.done{opacity:.85}
+.room.done b::after{content:' ✓';color:var(--gold2)}
+.room.next{opacity:1;border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold);animation:roomglow 1.3s ease-in-out infinite alternate}
+@keyframes roomglow{to{background:rgba(232,184,74,.2)}}
+.room.cur{opacity:1;background:linear-gradient(135deg,#f6cf66,#c48a25);color:#1d1404;border:0}
+.room.cur small{color:#3a2a08}
+.callout{margin-top:12px;padding:12px 14px;border-radius:16px;background:rgba(232,184,74,.14);border:1px solid #b8902f;line-height:1.4}
+.qr{background:#fff;border-radius:18px;padding:14px;width:min(100%,330px);margin:8px auto 0}
+.qr svg{display:block;width:100%;height:auto}
+.qr .mute{color:#555;text-align:center;margin:40px 0}
+label.wide{cursor:pointer}
+.paste{width:100%;min-height:96px;border-radius:14px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:500 16px var(--ui);padding:10px 12px;resize:vertical}
+@container (max-height:560px) and (min-width:560px){.room{min-height:50px}.room small{font-size:12px}}
 #fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:70}
 .toast{color:#f4efe5;position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 90px);transform:translateX(-50%);z-index:80;background:#2a2335;border:1px solid #4a4058;border-radius:14px;padding:10px 16px;font-weight:600;box-shadow:0 12px 30px rgba(0,0,0,.5);max-width:90vw;text-align:center}
 </style>
@@ -294,9 +313,24 @@ const KEY = 'mtg-commander-life-v1';
 const WUBRG = ['W','U','B','R','G'];
 const MANA = {W:'#d8c38d',U:'#1d64b3',B:'#3e3044',R:'#c5322c',G:'#1f7d48',C:'#8a8e99'};
 const LINE = {W:'#f2e0a6',U:'#5aaaf4',B:'#b897d6',R:'#ff6b5d',G:'#52d286',C:'#c3c7d0'};
+/* Undercity, the dungeon of the initiative (rules text from the card) */
+const UC = {
+  entrance:{n:'Secret Entrance', s:'Entrance', t:'Search your library for a basic land card, reveal it, put it into your hand, then shuffle.', to:['forge','well']},
+  forge:{n:'Forge', s:'Forge', t:'Put two +1/+1 counters on target creature.', to:['trap','arena']},
+  well:{n:'Lost Well', s:'Well', t:'Scry 2.', to:['arena','stash']},
+  trap:{n:'Trap!', s:'Trap!', t:'Target player loses 5 life.', to:['archives']},
+  arena:{n:'Arena', s:'Arena', t:'Goad target creature.', to:['archives','catacombs']},
+  stash:{n:'Stash', s:'Stash', t:'Create a Treasure token.', to:['catacombs']},
+  archives:{n:'Archives', s:'Archives', t:'Draw a card.', to:['throne']},
+  catacombs:{n:'Catacombs', s:'Catacombs', t:'Create a 4/1 black Skeleton creature token with menace.', to:['throne']},
+  throne:{n:'Throne of the Dead Three', s:'Throne', t:'Reveal the top ten cards of your library. Put a creature card from among them onto the battlefield with three +1/+1 counters on it. It gains hexproof until your next turn. Then shuffle.', to:[]}
+};
+const UC_ROWS = [['entrance'], ['forge','well'], ['trap','arena','stash'], ['archives','catacombs'], ['throne']];
+const ucNext = p => !p.uc || p.uc === 'throne' ? ['entrance'] : UC[p.uc].to;
+const cleanCols = a => (Array.isArray(a) ? a : []).filter(c => MANA[c]);
 const lineC = c => S.settings.theme === 'day' ? (c === 'W' ? '#a8862a' : c === 'B' ? '#5b3f66' : MANA[c]) : LINE[c];
 const PIP  = {W:'#f8f3d8',U:'#a9cbea',B:'#c4b7af',R:'#ec9e7e',G:'#a1c99c',C:'#d5cdca'};
-const DEF = {startLife:40,link:true,autoKO:true,art:true,haptics:true,sound:true,wake:true,layout:'table',theme:'night',turnLimit:0};
+const DEF = {startLife:40,link:true,autoKO:true,art:true,haptics:true,sound:true,wake:true,layout:'table',theme:'night',turnLimit:0,ucAuto:true};
 const COUNTERS = [['poison','drop','Poison',10,true],['energy','bolt','Energy'],['exp','star','Experience'],['rad','rad','Rad'],['speed','gauge','Speed',4]];
 
 const P = {
@@ -334,6 +368,7 @@ const P = {
   trophy:'<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/>',
   bars:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
   share:'<path d="M12 3v13M7 8l5-5 5 5"/><path d="M5 14v6h14v-6"/>',
+  handoff:'<rect x="2" y="5" width="8" height="14" rx="2"/><rect x="14" y="5" width="8" height="14" rx="2"/><path d="M10.5 12h3M12.5 10.5L14 12l-1.5 1.5"/>',
   heart:'<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>'
 };
 const ic = n => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${P[n]||''}</svg>`;
@@ -540,6 +575,7 @@ function renderSetup(){
     <p>Up to six players. Tap a panel for one life, hold it for ten.</p>
   </div><div class="tools"><button class="ib" data-a="go" data-v="stats" aria-label="Stats">${ic('bars')}</button><button class="ib" data-a="go" data-v="settings" aria-label="Settings">${ic('gear')}</button></div></header>
   ${S.game ? `<button class="resume" data-a="resume"><span>Resume game · Turn ${S.game.turn}<br><small style="font-weight:500;color:#d8c9a8">${S.game.players.map(p => esc(p.name)).join(', ')}</small></span>${ic('next')}</button>` : ''}
+  <p style="margin:12px 0 0"><button class="link" data-a="go" data-v="receive">${ic('handoff')} Continue a game from another device</button></p>
   <div class="lbl">Players</div>
   <div class="seg">${[1,2,3,4,5,6].map(k => `<button data-a="cnt" data-v="${k}" aria-pressed="${k === n}">${k}</button>`).join('')}</div>
   <div class="lbl">Starting life</div>
@@ -650,7 +686,7 @@ function startGame(){
     const has = deckName(deck) !== 'No commander';
     const decks = has ? [deck, ...((old && old.decks) || []).filter(d => deckName(d) !== deckName(deck))].slice(0, 10) : ((old && old.decks) || [deck]);
     const top = decks[0];
-    S.pod = [{name:nm, cmdrs:top.cmdrs, partner:top.partner, colors:top.colors, manual:top.manual, decks}, ...S.pod.filter(p => p.name.toLowerCase() !== nm.toLowerCase())].slice(0, 16);
+    S.pod = [{name:nm, cmdrs:top.cmdrs, partner:top.partner, colors:top.colors, manual:top.manual, decks}, ...S.pod.filter(p => p.name.toLowerCase() !== nm.toLowerCase())].slice(0, 40);
   });
   S.first = null; undo = [];
   show('game');
@@ -659,7 +695,7 @@ function startGame(){
 function resetGame(){
   const g = G(); pushUndo();
   const L = S.settings.startLife, now = Date.now();
-  g.players.forEach(p => { Object.assign(p, {life:L, poison:0, energy:0, exp:0, rad:0, speed:0, blessing:false, cmd:{}, dead:false, why:'', spare:'', time:0}); p.cmdrs.forEach(c => { c.casts = 0; c.loy = c.base ?? 0; }); });
+  g.players.forEach(p => { Object.assign(p, {life:L, poison:0, energy:0, exp:0, rad:0, speed:0, blessing:false, cmd:{}, dead:false, why:'', spare:'', time:0, uc:null, ucPath:[], ucDone:0}); p.cmdrs.forEach(c => { c.casts = 0; c.loy = c.base ?? 0; }); });
   Object.assign(g, {id:now, winner:null, recW:undefined, lateWarned:false, turn:1, round:1, started:now, turnAt:now, monarch:null, initiative:null, day:null, log:[], series:[{t:now, l:g.players.map(p => p.life)}]});
   renderBoard(); save();
   if (g.players.length > 1) openOv('wheel', {src:'game', auto:true}); else closeOv();
@@ -733,7 +769,22 @@ function advance(log = true){
   g.active = j; g.turn++; g.turnAt = Date.now(); g.lateWarned = false;
   if (log) logIt(j, `Turn ${g.turn} begins`);
 }
-function nextTurn(){ flushAll(); pushUndo(); advance(); paintAll(); save(); buzz(15); }
+function nextTurn(){
+  flushAll(); pushUndo(); advance(); paintAll(); save(); buzz(15);
+  const g = G();
+  if (S.settings.ucAuto && g.initiative === g.active && !g.players[g.active].dead) openOv('dungeon', {fresh:true, p:g.active, why:'upkeep', r:rotOf(g.active)});
+}
+function takeInitiative(j){
+  const g = G(); pushUndo(); g.initiative = j; logIt(j, 'Took the initiative'); paintAll(); save(); buzz(20);
+  if (S.settings.ucAuto) openOv('dungeon', {fresh:true, p:j, why:'take', r:rotOf(j)}); else if (OV) renderOv();
+}
+function venture(i, k){
+  const g = G(), p = g.players[i]; pushUndo();
+  if (k === 'entrance' || !p.ucPath) p.ucPath = [];
+  p.uc = k; p.ucPath.push(k);
+  if (k === 'throne') p.ucDone = (p.ucDone || 0) + 1;
+  logIt(i, `Ventured into ${UC[k].n}`); paint(i); save(); buzz(20);
+}
 function setFirst(i){
   if (OV && OV.src === 'setup') { S.first = i; save(); renderSetup(); return; }
   const g = G(); pushUndo(); g.active = i; g.first = i; g.turnAt = Date.now(); logIt(i, 'Goes first'); paintAll(); save();
@@ -825,7 +876,8 @@ function badges(p, i){
   const B = (icn, val, cls, lab) => `<button class="b1 ${cls}" data-a="sheet" data-p="${i}" aria-label="${lab}">${ic(icn)}${val !== '' ? `<span>${val}</span>` : ''}</button>`;
   if (g.active === i && !p.dead && g.players.length > 1) o.push(`<button class="b1 go" data-a="end">End turn ${ic('next')}</button>`, `<button class="b1" data-a="attack" data-p="${i}">${ic('sword')} Attack</button>`);
   if (g.monarch === i) o.push(`<button class="b1 gold tok" data-tok="monarch" data-p="${i}" aria-label="Monarch. Drag to give it to another player">${ic('crown')}</button>`);
-  if (g.initiative === i) o.push(`<button class="b1 gold tok" data-tok="initiative" data-p="${i}" aria-label="Initiative. Drag to give it to another player">${ic('door')}</button>`);
+  if (g.initiative === i) o.push(`<button class="b1 gold tok" data-tok="initiative" data-p="${i}" aria-label="Initiative. Drag to give it to another player">${ic('door')}${p.uc ? `<span>${UC[p.uc].s}</span>` : ''}</button>`);
+  else if (p.uc) o.push(`<button class="b1" data-a="dungeon" data-p="${i}" aria-label="Undercity room">${ic('door')}<span>${UC[p.uc].s}</span></button>`);
   if (p.poison) o.push(B('drop', p.poison, p.poison >= 7 ? 'warn' : '', 'Poison'));
   const mx = Math.max(0, ...Object.values(p.cmd)); if (mx) o.push(B('sword', mx, mx >= 15 ? 'warn' : '', 'Most commander damage from one commander'));
   p.cmdrs.forEach(c => { if (c.pw) o.push(B('shield', c.loy, '', 'Loyalty of ' + esc(c.name))); });
@@ -865,8 +917,9 @@ function endTok(e){
   if (t.ghost) {
     t.ghost.remove();
     const c = e.type === 'pointerup' && cellAt(e.clientX, e.clientY);
-    if (c && +c.dataset.i !== t.from) { const g = G(), j = +c.dataset.i; pushUndo(); g[t.w] = j; logIt(j, t.w === 'monarch' ? 'Became the monarch' : 'Took the initiative'); paintAll(); save(); buzz(20); toast(`${g.players[j].name} ${t.w === 'monarch' ? 'is the monarch' : 'has the initiative'}`); }
-  } else if (e.type === 'pointerup') openOv('player', {fresh:true, p:t.from, r:rotOf(t.from)});
+    if (c && +c.dataset.i !== t.from && t.w === 'initiative') takeInitiative(+c.dataset.i);
+    else if (c && +c.dataset.i !== t.from) { const g = G(), j = +c.dataset.i; pushUndo(); g[t.w] = j; logIt(j, t.w === 'monarch' ? 'Became the monarch' : 'Took the initiative'); paintAll(); save(); buzz(20); toast(`${g.players[j].name} ${t.w === 'monarch' ? 'is the monarch' : 'has the initiative'}`); }
+  } else if (e.type === 'pointerup') openOv(t.w === 'initiative' ? 'dungeon' : 'player', {fresh:true, p:t.from, r:rotOf(t.from)});
 }
 ['pointerup', 'pointercancel'].forEach(t => boardEl.addEventListener(t, endTok));
 boardEl.addEventListener('pointerdown', e => {
@@ -906,6 +959,7 @@ function renderOv(){
   ovr.style.setProperty('--r', OV.r + 'deg'); ovr.classList.toggle('side', OV.r % 180 !== 0);
   const top = ovr.scrollTop;
   ovc.innerHTML = VIEWS[OV.k]();
+  if (OV.k === 'handoff' && !OV.hP) { OV.hP = makeHandoff().then(h => { if (OV && OV.k === 'handoff') { OV.link = h.link; OV.qr = h.qr; if (!h.qr) OV.qrErr = 'This game is too big for a code. Use Copy link or Share link instead.'; renderOv(); } }).catch(() => { if (OV) { OV.qrErr = 'Could not make the link here.'; renderOv(); } }); }
   if (OV.k === 'summary' && !OV.imgP) OV.imgP = makeImg().then(b => (OV && (OV.blob = b), b)).catch(() => null);
   ovr.scrollTop = top;
 }
@@ -927,6 +981,7 @@ const VIEWS = {
         ${mb('next', 'Next turn', 'end')}
         ${mb('undo', 'Undo', 'undo')}
         ${mb('hist', 'History', 'go', 'history')}
+        ${mb('handoff', 'Move to another device', 'go', 'handoff')}
         ${mb('wheel', 'First player', 'go', 'wheel')}
         ${mb('hand', 'Touch chooser', 'fingers')}
         ${mb('dice', 'Dice and coin', 'go', 'dice')}
@@ -957,7 +1012,7 @@ const VIEWS = {
       <section class="sec"><h3>${p.cmdrs.length > 1 ? 'Commanders' : 'Commander'}</h3>${p.cmdrs.map(cmdBlock).join('')}</section>
       <section class="sec"><h3>Commander damage taken</h3>${cd || '<p class="mute">No opponents in this game.</p>'}<p class="note">${S.settings.link ? 'Commander damage also comes off life.' : 'Commander damage is tracked separately from life.'} Hold a button to count fast.</p></section>
       <section class="sec"><h3>Counters</h3>${COUNTERS.map(([k, icn, l, m, leth]) => stepRow(`${ic(icn)}<span><b>${l}</b>${k === 'speed' ? '<small>Max 4</small>' : ''}</span>`, p[k], m || 0, `data-a="ctr" data-v="${k}"`, leth)).join('')}</section>
-      <section class="sec"><h3>Status</h3><div class="chips">${chip('mon', g.monarch === i, 'crown', 'Monarch')}${chip('ini', g.initiative === i, 'door', 'Initiative')}${chip('bless', p.blessing, 'city', "City's blessing")}</div></section>
+      <section class="sec"><h3>Status</h3><div class="chips">${chip('mon', g.monarch === i, 'crown', 'Monarch')}${chip('ini', g.initiative === i, 'door', 'Initiative')}<button class="chip" data-a="dungeon" data-p="${i}">${ic('door')} Undercity${p.uc ? ': ' + UC[p.uc].n : ''}</button>${chip('bless', p.blessing, 'city', "City's blessing")}</div></section>
       ${nopp ? `<section class="sec"><h3>Quick effects</h3>${stepRow(`${ic('heart')}<span><b>Amount</b></span>`, q, 0, 'data-a="qn"')}
         <div class="qa"><button class="wide" data-a="qe" data-v="opp">Each opponent loses ${q}</button><button class="wide" data-a="qe" data-v="drain">Drain ${q}: you gain ${q * nopp}</button><button class="wide" data-a="qe" data-v="gain">You gain ${q}</button><button class="wide" data-a="qe" data-v="all">Everyone loses ${q}</button></div></section>` : ''}
       </div>
@@ -1003,6 +1058,46 @@ const VIEWS = {
       <section class="sec" style="margin-top:12px"><h3>Recent games</h3><div class="log">${st.slice(0, 20).map(r => `<div class="lg" style="grid-template-columns:auto minmax(0,1fr)"><span class="t">${new Date(r.t).toLocaleDateString(undefined, {month:'short', day:'numeric'})}</span><span><b>${esc(r.winner || 'Draw')}</b>${r.winner ? ' won' : ''} · ${r.players.length} players · ${r.turns} turns · ${hms(r.dur)}</span></div>`).join('')}</div></section>
       <div class="acts"><button class="wide danger" data-a="clearstats">${OV.cf === 'clearstats' ? 'Tap again to clear all stats' : 'Clear stats'}</button></div></div>`;
   },
+  dungeon(){
+    const g = G(), i = OV.p, p = g.players[i], path = p.ucPath || [], nexts = OV.entered ? [] : ucNext(p);
+    const room = k => { const r = UC[k], cls = k === p.uc ? 'cur' : nexts.includes(k) ? 'next' : path.includes(k) ? 'done' : '';
+      return `<button class="room ${cls}" ${nexts.includes(k) ? `data-a="venture" data-v="${k}"` : 'disabled'}><b>${esc(r.n)}</b><small>${esc(r.t)}</small></button>`; };
+    const why = OV.why === 'take' ? `${esc(p.name)} takes the initiative and ventures into Undercity.` : OV.why === 'upkeep' ? `Upkeep: ${esc(p.name)} has the initiative, so they venture into Undercity.` : '';
+    const e = OV.entered && UC[OV.entered];
+    const opp = g.players.map((q, j) => ({q, j})).filter(x => !x.q.dead);
+    return `<div class="sheet" style="background:${grad(p.colors, .18, 180)}">${head('Undercity')}
+      <p class="meta">${esc(p.name)}${g.initiative === i ? ' has the initiative' : ''}${p.ucDone ? ` · completed ${p.ucDone}×` : ''}</p>
+      ${e ? `<div class="callout"><b>${esc(e.n)}</b><br>${esc(e.t)}${OV.entered === 'throne' ? '<br><b>Undercity complete.</b> The next venture starts a new one.' : ''}</div>`
+          : why ? `<div class="callout"><b>${why}</b><br>${nexts.length > 1 ? 'Choose the next room.' : 'Tap the glowing room.'}</div>`
+          : `<p class="note" style="margin-top:0">Tap a glowing room to venture. ${g.initiative === i ? '' : 'Only the player with the initiative ventures each upkeep.'}</p>`}
+      ${OV.entered === 'trap' && !OV.trapDone ? `<section class="sec"><h3>Who loses 5 life?</h3><div class="chips">${opp.map(({q, j}) => `<button class="chip" data-a="trap" data-v="${j}"><i class="dot" style="background:${grad(q.colors)};width:18px;height:18px"></i>${esc(q.name)}</button>`).join('')}</div></section>` : ''}
+      <div class="dmap">${UC_ROWS.map(r => `<div class="drow">${r.map(room).join('')}</div>`).join('')}</div>
+      <div class="acts">${g.initiative === i && !OV.why && !OV.entered ? `<button class="wide" data-a="retake">${ic('door')} Took the initiative again</button>` : ''}
+      ${g.initiative !== i && !OV.entered ? `<button class="wide" data-a="ucgive">${ic('door')} ${esc(p.name)} takes the initiative</button>` : ''}
+      <button class="wide${OV.entered ? ' go' : ''}" data-a="close">${OV.why && !OV.entered ? 'Skip for now' : 'Done'}</button></div></div>`;
+  },
+  handoff(){
+    return `<div class="sheet">${head('Move to another device', 'menu')}
+      <p class="meta">Scan this with the other phone or tablet's camera, or send it the link. The game picks up right where it is now: life, counters, commander damage, tax, turn and timer.</p>
+      <div class="qr">${OV.qr || `<p class="mute">${OV.qrErr || 'Making the code…'}</p>`}</div>
+      <div class="qa"><button class="wide go" data-a="hcopy">Copy link</button>${navigator.share ? '<button class="wide" data-a="hshare">Share link</button>' : '<span></span>'}</div>
+      <p class="note">This is a snapshot of right now. Keep playing on the new device. On iPhone, a scanned link opens in Safari. To continue inside the home-screen app instead, copy the link, open the app and tap "Continue a game from another device".</p></div>`;
+  },
+  receive(){
+    return `<div class="sheet">${head('Continue a game', OV.src === 'setup' ? '' : 'menu')}
+      <p class="meta">Paste the link from the other device.</p>
+      <textarea class="paste" id="pastelink" placeholder="https://…#g=…" autocomplete="off" spellcheck="false"></textarea>
+      <div class="acts"><button class="wide go" data-a="loadlink">Load the game</button></div>
+      ${OV.err ? `<p class="note" style="color:var(--red)">${esc(OV.err)}</p>` : ''}</div>`;
+  },
+  incoming(){
+    const g = OV.inc;
+    return `<div class="sheet">${head('Continue this game here?')}
+      <div class="tiles"><div class="tile"><small>Turn</small><b>${g.turn}</b></div><div class="tile"><small>Players</small><b>${g.players.length}</b></div></div>
+      <section class="sec">${g.players.map(p => `<div class="srow"><i class="dot" style="background:${grad(p.colors)}"></i><span><b>${esc(p.name)}</b><br><small>${esc(p.cmdrs.filter(c => !c.generic).map(c => c.name).join(' + '))}</small></span><span class="pct">${p.dead ? '–' : p.life}</span></div>`).join('')}</section>
+      ${S.game ? '<p class="note">This replaces the game on this device.</p>' : ''}
+      <div class="acts"><button class="wide go" data-a="inyes">Continue here</button><button class="wide" data-a="close">Cancel</button></div></div>`;
+  },
   wheel(){
     const list = wheelList(), wn = OV.win != null ? list.find(e => e.i === OV.win) : null;
     return `<div class="sheet">${head('Who goes first?', OV.auto ? '' : backTo())}
@@ -1031,11 +1126,14 @@ const VIEWS = {
     const st = S.settings;
     return `<div class="sheet">${head('Settings', backTo())}
       <section class="sec"><h3>Starting life</h3><div class="seg">${[20,25,30,40].map(k => `<button data-a="sl" data-v="${k}" aria-pressed="${k === st.startLife}">${k}</button>`).join('')}<input id="slc2" type="number" inputmode="numeric" min="1" max="999" placeholder="Other" aria-label="Custom starting life" value="${[20,25,30,40].includes(st.startLife) ? '' : st.startLife}"></div><p class="note">Used for new and restarted games.</p></section>
-      <section class="sec"><h3>Rules</h3>${tog('link', 'Commander damage also reduces life', 'The usual way to play')}${tog('autoKO', 'Eliminate players automatically', 'At 0 life, 10 poison or 21 commander damage')}</section>
+      <section class="sec"><h3>Rules</h3>${tog('link', 'Commander damage also reduces life', 'The usual way to play')}${tog('autoKO', 'Eliminate players automatically', 'At 0 life, 10 poison or 21 commander damage')}${tog('ucAuto', 'Open the Undercity map automatically', 'When someone takes the initiative, and at their upkeep')}</section>
       <section class="sec"><h3>Table</h3><div class="seg"><button data-a="lay" data-v="table" aria-pressed="${st.layout === 'table'}">Around the table</button><button data-a="lay" data-v="same" aria-pressed="${st.layout === 'same'}">All facing me</button></div><p class="note">Seats go clockwise in turn order. Turn one panel from its own menu if someone sits elsewhere.</p></section>
       <section class="sec"><h3>Theme</h3><div class="seg">${[['night','Night'],['day','Day'],['oil','Phyrexian'],['gilded','Gilded']].map(([k, l]) => `<button data-a="skin" data-v="${k}" aria-pressed="${st.theme === k}">${l}</button>`).join('')}</div></section>
       <section class="sec"><h3>Turn timer warning</h3><div class="seg">${[[0,'Off'],[120,'2 min'],[180,'3 min'],[300,'5 min']].map(([k, l]) => `<button data-a="tl" data-v="${k}" aria-pressed="${(st.turnLimit || 0) === k}">${l}</button>`).join('')}</div><p class="note">The center button pulses red when a turn runs long.</p></section>
       <section class="sec"><h3>Look and feel</h3>${tog('art', 'Show commander art', 'Pulled from Scryfall when online')}${tog('haptics', 'Vibrate on taps', 'Android only, iPhones ignore this')}${tog('sound', 'Sounds', 'Wheel, dice and chooser')}${tog('wake', 'Keep the screen awake')}</section>
+      <section class="sec"><h3>Backup</h3><p class="note" style="margin:0 0 10px">Stats, your playgroup and saved decks live only on this device. Save a backup now and then, or restore one on another device to copy them over. Restoring adds to what is here and never deletes anything.</p>
+        <div class="qa"><button class="wide" data-a="backup">Save a backup</button><label class="wide" for="restoreF">Restore a backup</label></div><input type="file" id="restoreF" accept=".json,application/json" hidden>
+        <p class="note">${S.stats.length} games, ${S.pod.length} players saved here.</p></section>
       <p class="note">For true full screen on iPhone, open this page in Safari, tap Share, then Add to Home Screen.</p></div>`;
   },
   pick(){
@@ -1098,13 +1196,106 @@ async function makeImg(){
   x.fillStyle = '#8f879e'; x.font = `500 30px ${UI}`; x.fillText('Commander life', 64, H - 34);
   return new Promise(r => cv.toBlob(r, 'image/png'));
 }
-async function shareImage(){
+async function shareOrSave(blob, name, title){
   try {
-    const blob = OV.blob || await (OV.imgP || makeImg()); if (!blob) throw new Error('no image');
-    const file = new File([blob], 'commander-game.png', {type:'image/png'});
-    if (navigator.canShare && navigator.canShare({files:[file]})) { await navigator.share({files:[file], title:'Commander game'}); return; }
-    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'commander-game.png'; document.body.append(a); a.click(); a.remove(); toast('Image saved');
-  } catch (e) { if (e && e.name === 'AbortError') return; toast('Sharing is not available here'); }
+    const file = new File([blob], name, {type:blob.type});
+    if (navigator.canShare && navigator.canShare({files:[file]})) { await navigator.share({files:[file], title}); return; }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.append(a); a.click(); a.remove(); toast('Saved to your downloads');
+  } catch (e) { if (e && e.name === 'AbortError') return; toast('Saving files is not available here'); }
+}
+async function shareImage(){
+  const blob = OV.blob || await (OV.imgP || makeImg());
+  if (blob) shareOrSave(blob, 'commander-game.png', 'Commander game'); else toast('Sharing is not available here');
+}
+function saveBackup(){
+  const d = new Date(), day = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const data = {app:'commander-life', v:1, at:d.toISOString(), pod:S.pod, stats:S.stats, recent:S.recent, settings:S.settings};
+  shareOrSave(new Blob([JSON.stringify(data)], {type:'application/json'}), `commander-life-backup-${day}.json`, 'Commander life backup');
+}
+function restoreBackup(text){
+  const d = JSON.parse(text);
+  if (!d || d.app !== 'commander-life') throw new Error('not a backup');
+  const ids = new Set(S.stats.map(r => r.id));
+  const add = (Array.isArray(d.stats) ? d.stats : []).filter(r => r && r.id != null && !ids.has(r.id) && Array.isArray(r.players))
+    .map(r => ({...r, players:r.players.map(p => ({name:String(p.name || ''), cmdr:String(p.cmdr || ''), colors:cleanCols(p.colors), won:!!p.won}))}));
+  S.stats = [...S.stats, ...add].sort((a, b) => (b.t || 0) - (a.t || 0)).slice(0, 300);
+  let np = 0;
+  (Array.isArray(d.pod) ? d.pod : []).forEach(p => {
+    if (!p || !p.name) return;
+    const fixDeck = x => ({cmdrs:(x.cmdrs || []).slice(0, 2).map(c => c && c.name ? {name:String(c.name), ci:c.ci == null ? null : cleanCols(c.ci), type:String(c.type || ''), pw:!!c.pw, loyalty:c.loyalty ?? null, art:/^https:\/\/[\w.-]+\.scryfall\.io\//.test(c.art || '') ? c.art : ''} : null), partner:!!x.partner, colors:cleanCols(x.colors), manual:!!x.manual});
+    const decks = (p.decks || [p]).map(fixDeck), cur = podOf(p.name);
+    if (!cur) { const t = decks[0]; S.pod.push({name:String(p.name), ...t, decks}); np++; }
+    else { decks.forEach(dk => { if (!cur.decks.some(x => deckName(x) === deckName(dk))) cur.decks.push(dk); }); cur.decks = cur.decks.slice(0, 10); }
+  });
+  S.pod = S.pod.slice(0, 40);
+  save();
+  return {games:add.length, players:np};
+}
+const b64u = {
+  enc(b){ let s = ''; for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000)); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); },
+  dec(t){ t = t.replace(/-/g, '+').replace(/_/g, '/'); while (t.length % 4) t += '='; const s = atob(t), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); return b; }
+};
+async function packStr(obj){
+  const raw = new TextEncoder().encode(JSON.stringify(obj));
+  if (window.CompressionStream) { try { const z = new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer()); return 'z' + b64u.enc(z); } catch (e) {} }
+  return 'j' + b64u.enc(raw);
+}
+async function unpackStr(code){
+  let b = b64u.dec(code.slice(1));
+  if (code[0] === 'z') b = new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
+  return JSON.parse(new TextDecoder().decode(b));
+}
+function snapGame(full){
+  flushAll();
+  const g = clone(G()), now = Date.now(), ART = 'https://cards.scryfall.io/';
+  g.started -= now; g.turnAt -= now;
+  g.log = full ? g.log.slice(-30) : [];
+  const ser = g.series, n = full ? 30 : 12;
+  g.series = ser.length <= n ? ser : ser.filter((x, k) => k % Math.ceil(ser.length / n) === 0 || k === ser.length - 1);
+  g.series.forEach(x => delete x.t); g.log.forEach(x => delete x.t);
+  delete g.recW; delete g.lateWarned;
+  g.players.forEach(p => p.cmdrs.forEach(c => { if (c.art && c.art.startsWith(ART)) c.art = '~' + c.art.slice(ART.length); if (!full) delete c.type; }));
+  return {v:1, g};
+}
+function cleanGame(g){
+  if (!g || !Array.isArray(g.players) || !g.players.length || g.players.length > 6) throw new Error('bad game');
+  const now = Date.now(), num = (v, d = 0) => Number.isFinite(+v) ? +v : d, ART = 'https://cards.scryfall.io/';
+  const players = g.players.map(p => ({
+    name:String(p.name || 'Player').slice(0, 40), colors:cleanCols(p.colors),
+    cmdrs:(Array.isArray(p.cmdrs) && p.cmdrs.length ? p.cmdrs : [{name:'Commander', generic:true}]).slice(0, 2).map(c => {
+      let art = String(c.art || ''); if (art.startsWith('~')) art = ART + art.slice(1);
+      return {name:String(c.name || 'Commander').slice(0, 80), type:String(c.type || ''), pw:!!c.pw, base:c.base == null ? null : num(c.base), loy:num(c.loy), art:/^https:\/\/[\w.-]+\.scryfall\.io\//.test(art) ? art : '', casts:num(c.casts), hit:c.hit == null ? undefined : num(c.hit), generic:!!c.generic};
+    }),
+    life:num(p.life), poison:num(p.poison), energy:num(p.energy), exp:num(p.exp), rad:num(p.rad), speed:num(p.speed), blessing:!!p.blessing,
+    cmd:Object.fromEntries(Object.entries(p.cmd || {}).filter(([k]) => /^\d:\d$/.test(k)).map(([k, v]) => [k, num(v)])),
+    rot:[0, 90, 180, 270].includes(p.rot) ? p.rot : 0, dead:!!p.dead, why:String(p.why || ''), spare:String(p.spare || ''), time:num(p.time),
+    uc:UC[p.uc] ? p.uc : null, ucPath:(Array.isArray(p.ucPath) ? p.ucPath : []).filter(k => UC[k]), ucDone:num(p.ucDone)
+  }));
+  const n = players.length, idx = v => v == null || v < 0 || v >= n ? null : num(v);
+  return {id:now, players, active:idx(g.active) ?? 0, first:idx(g.first) ?? 0, turn:Math.max(1, num(g.turn, 1)), round:Math.max(1, num(g.round, 1)),
+    started:now + Math.min(0, num(g.started)), turnAt:now + Math.min(0, num(g.turnAt)), monarch:idx(g.monarch), initiative:idx(g.initiative),
+    day:['day', 'night'].includes(g.day) ? g.day : null, winner:g.winner === -1 ? -1 : idx(g.winner),
+    log:(Array.isArray(g.log) ? g.log : []).map(e => ({t:now, turn:num(e.turn, 1), p:idx(e.p) ?? 0, x:String(e.x || '')})),
+    series:(Array.isArray(g.series) && g.series.length ? g.series : [{l:players.map(p => p.life)}]).map(x => ({t:now, l:players.map((p, j) => num((x.l || [])[j], p.life))}))};
+}
+async function makeHandoff(){
+  const base = location.href.split('#')[0];
+  let link = base + '#g=' + await packStr(snapGame(true)), qr = '';
+  const draw = t => { const q = qrcode(0, 'L'); q.addData(t); q.make(); return q.createSvgTag({cellSize:4, margin:2, scalable:true}); };
+  if (window.qrcode) {
+    try { qr = draw(link); } catch (e) {
+      try { const lite = base + '#g=' + await packStr(snapGame(false)); qr = draw(lite); link = lite; } catch (e2) { qr = ''; }
+    }
+  }
+  return {link, qr};
+}
+async function receiveCode(code){
+  try {
+    const d = await unpackStr(code);
+    if (!d || d.v !== 1) throw new Error('bad');
+    const inc = cleanGame(d.g);
+    openOv('incoming', {fresh:true, inc, r:0});
+  } catch (e) { toast("That link didn't contain a game"); }
 }
 function applySkin(){
   document.documentElement.dataset.skin = S.settings.theme || 'night';
@@ -1292,13 +1483,23 @@ const ACT = {
   skin(b){ S.settings.theme = b.dataset.v; applySkin(); save(); renderOv(); },
   tl(b){ S.settings.turnLimit = +b.dataset.v; save(); renderOv(); },
   deck(b){ const i = +b.dataset.p, s = S.seats[i], p = podOf(s.name), d = p && p.decks[+b.dataset.v]; if (!d) return; Object.assign(s, {cmdrs:clone(d.cmdrs), partner:d.partner, colors:d.colors.slice(), manual:d.manual}); save(); rerenderSeat(i); },
+  dungeon(b){ const i = +b.dataset.p; openOv('dungeon', {fresh:true, p:i, r:rotOf(i)}); },
+  venture(b){ venture(OV.p, b.dataset.v); OV.entered = b.dataset.v; OV.trapDone = false; renderOv(); },
+  trap(b){ const g = G(), j = +b.dataset.v; pushUndo(); g.players[j].life -= 5; logIt(j, `Lost 5 life to ${g.players[OV.p].name}'s Trap!`); point(); checkKO(j); paintAll(); save(); OV.trapDone = true; renderOv(); buzz(20); },
+  retake(){ const g = G(); pushUndo(); logIt(OV.p, 'Took the initiative again'); save(); OV.why = 'take'; renderOv(); },
+  ucgive(){ takeInitiative(OV.p); },
+  backup(){ saveBackup(); },
+  hcopy(){ if (!OV.link) { toast('Still making the link'); return; } try { navigator.clipboard.writeText(OV.link).then(() => toast('Link copied'), () => toast('Copy is not allowed here')); } catch (e) { toast('Copy is not allowed here'); } },
+  hshare(){ if (!OV.link) { toast('Still making the link'); return; } navigator.share({url:OV.link, title:'Commander game'}).catch(() => {}); },
+  loadlink(){ const t = ($('#pastelink') || {}).value || '', m = t.match(/#g=([A-Za-z0-9_-]+)/) || t.trim().match(/^([zj][A-Za-z0-9_-]{20,})$/); if (!m) { OV.err = "That doesn't look like a game link."; renderOv(); return; } receiveCode(m[1]); },
+  inyes(){ const g = OV.inc; closeOv(); S.game = g; undo = []; S.first = null; save(); show('game'); toast('Game continued on this device'); },
   menu(){ flushAll(); const r = G().players.length > 1 ? rotOf(G().active) : 0; openOv('menu', {fresh:true, r:r === 180 ? 180 : 0}); },
   sheet(b){ const i = +b.dataset.p; openOv('player', {fresh:true, p:i, r:rotOf(i)}); },
   close(){ closeOv(); },
   ovrot(){ OV.r = (OV.r + 90) % 360; renderOv(); },
-  go(b){ if (!OV) { openOv(b.dataset.v, {fresh:true, src:'setup'}); return; } OV.cf = null; OV.k = b.dataset.v; OV.res = OV.lab = null; OV.hist = OV.all = null; OV.win = null; ovr.scrollTop = 0; renderOv(); },
+  go(b){ if (!OV) { openOv(b.dataset.v, {fresh:true, src:'setup'}); return; } OV.cf = null; OV.hP = OV.link = OV.qr = OV.qrErr = OV.err = null; OV.k = b.dataset.v; OV.res = OV.lab = null; OV.hist = OV.all = null; OV.win = null; ovr.scrollTop = 0; renderOv(); },
   pick(b){ OV.k = 'pick'; OV.w = b.dataset.v; renderOv(); },
-  pickset(b){ const g = G(), v = +b.dataset.v; pushUndo(); g[OV.w] = v < 0 ? null : v; if (v >= 0) logIt(v, OV.w === 'monarch' ? 'Became the monarch' : 'Took the initiative'); paintAll(); save(); OV.k = 'menu'; renderOv(); },
+  pickset(b){ const g = G(), v = +b.dataset.v; if (OV.w === 'initiative' && v >= 0) { takeInitiative(v); return; } pushUndo(); g[OV.w] = v < 0 ? null : v; if (v >= 0) logIt(v, OV.w === 'monarch' ? 'Became the monarch' : 'Took the initiative'); paintAll(); save(); OV.k = 'menu'; renderOv(); },
   end(){ nextTurn(); if (OV && OV.k === 'menu') closeOv(); },
   undo(){ doUndo(); },
   day(){ const g = G(); pushUndo(); g.day = g.day === 'day' ? 'night' : 'day'; logIt(g.active, `It became ${g.day}`); paintOrb(); save(); renderOv(); },
@@ -1320,7 +1521,7 @@ const ACT = {
   loyreset(b){ const c = G().players[OV.p].cmdrs[+b.dataset.v]; pushUndo(); c.loy = c.base ?? 0; paint(OV.p); renderOv(); save(); },
   mkpw(b){ const c = G().players[OV.p].cmdrs[+b.dataset.v]; pushUndo(); c.pw = !c.pw; paint(OV.p); renderOv(); save(); },
   mon(){ const g = G(); pushUndo(); g.monarch = g.monarch === OV.p ? null : OV.p; if (g.monarch != null) logIt(OV.p, 'Became the monarch'); paintAll(); renderOv(); save(); },
-  ini(){ const g = G(); pushUndo(); g.initiative = g.initiative === OV.p ? null : OV.p; if (g.initiative != null) logIt(OV.p, 'Took the initiative'); paintAll(); renderOv(); save(); },
+  ini(){ const g = G(); if (g.initiative !== OV.p) { takeInitiative(OV.p); return; } pushUndo(); g.initiative = null; paintAll(); renderOv(); save(); },
   bless(){ const p = G().players[OV.p]; pushUndo(); p.blessing = !p.blessing; if (p.blessing) logIt(OV.p, "Got the city's blessing"); paint(OV.p); renderOv(); save(); },
   prot(){ const i = OV.p, p = G().players[i]; p.rot = (p.rot + 90) % 360; paint(i); paintOrb(); OV.r = rotOf(i); renderOv(); save(); },
   concede(){ if (OV.cf !== 'concede') { OV.cf = 'concede'; renderOv(); return; } const g = G(), i = OV.p, p = g.players[i]; pushUndo(); p.dead = true; p.why = 'Conceded'; logIt(i, 'Conceded'); if (g.active === i) advance(false); paintAll(); save(); closeOv(); maybeOver(); },
@@ -1360,6 +1561,12 @@ document.addEventListener('input', e => {
   if (t.id === 'pname' && OV && OV.k === 'player') { G().players[OV.p].name = t.value; paint(OV.p); save(); }
   if (t.id === 'slc2') { const v = Math.round(+t.value); if (v >= 1 && v <= 999) { S.settings.startLife = v; save(); ovc.querySelectorAll('[data-a="sl"]').forEach(x => x.setAttribute('aria-pressed', 'false')); } }
 });
+document.addEventListener('change', e => {
+  if (e.target.id !== 'restoreF' || !e.target.files || !e.target.files[0]) return;
+  const f = e.target.files[0]; e.target.value = '';
+  f.text().then(t => { const r = restoreBackup(t); toast(`Restored ${r.games} game${r.games === 1 ? '' : 's'} and ${r.players} new player${r.players === 1 ? '' : 's'}`); if (OV) renderOv(); if (!$('#setup').hidden) renderSetup(); })
+    .catch(() => toast("That file isn't a Commander life backup"));
+});
 document.addEventListener('error', e => { if (e.target && e.target.tagName === 'IMG') e.target.remove(); }, true);
 document.addEventListener('contextmenu', e => { if (e.target.closest('#game,#fingers,#ov')) e.preventDefault(); });
 document.addEventListener('gesturestart', e => e.preventDefault());
@@ -1382,7 +1589,11 @@ let rT;
 addEventListener('resize', () => { clearTimeout(rT); rT = setTimeout(() => { if (G() && !$('#game').hidden && layoutKey !== isLand() + ':' + G().players.length) { renderBoard(); if (OV && OV.k === 'player') { OV.r = rotOf(OV.p); renderOv(); } } }, 150); });
 setInterval(() => { if (G() && !$('#game').hidden) paintOrb(); const gt = $('#gtime'); if (gt && G()) gt.textContent = hms(Date.now() - G().started); }, 1000);
 
-function boot(){ applySkin(); show(S.screen === 'game' && S.game ? 'game' : 'setup'); }
+function boot(){
+  applySkin(); show(S.screen === 'game' && S.game ? 'game' : 'setup');
+  const m = location.hash.match(/^#g=([A-Za-z0-9_-]+)$/);
+  if (m) { history.replaceState(null, '', location.pathname + location.search); receiveCode(m[1]); }
+}
 const hot = window.claude && window.claude.hot;
 if (hot && hot.snapshot) hot.snapshot(() => S);
 if (hot && hot.ready) hot.ready(d => { if (d && d.v === 1) S = fix(d); boot(); }); else boot();

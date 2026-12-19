@@ -12,6 +12,9 @@ A Magic: The Gathering Commander life counter for 1–6 players. It's a static w
 - Turn timer warning, time used by each player, undo, history and a life chart
 - End-of-game summary you can share as an image, plus stats by player and by commander
 - Your playgroup and each player's saved decks
+- Undercity map for the initiative, with prompts when someone takes it and at their upkeep
+- Move a game in progress to another device with a QR code or link
+- Backup and restore of stats, playgroup and decks as a file
 - Night, Day, Phyrexian and Gilded themes, and an "All facing me" mode with bigger buttons
 
 ## Put it online (free)
@@ -38,6 +41,7 @@ Once it has loaded one time, it works offline. Commander search falls back to a 
 |---|---|
 | `index.html` | The whole app: HTML, CSS and JavaScript in one file |
 | `manifest.webmanifest`, `icon*.png`, `icon.svg` | Home-screen install and icon |
+| `qrcode.js` | QR code generator by Kazuhiko Arase (MIT license), used for moving a game to another device |
 | `sw.js` | Offline caching for the app, its fonts and commander art |
 
 Your games and playgroup are saved in the browser's local storage on each device.
